@@ -61,10 +61,15 @@ in
     };
   };
 
-  # btrfs qgroup caps. They persist on the filesystem; this oneshot only
-  # reapplies them if the volume is recreated. Limits apply after compression
-  # (btrfs -c is the default), so these are physical ceilings and compression
-  # increases the logical data that fits. Set before the final copy.
+  # /tmp gets a qgroup cap because agents treat it as scratch and nothing
+  # reclaims it. Home does not: it shares the pool with /nix, and a second
+  # ceiling below the pool size turns a full disk into EDQUOT while df still
+  # reports free space. The pool bounds home.
+  #
+  # Limits are physical after compression (btrfs -c is the default), so 40g of
+  # quota holds roughly 100G of logical data at zstd:1. Limits persist on the
+  # filesystem, so this oneshot states the intent on every boot: it clears any
+  # leftover cap on home and reapplies the /tmp one.
   systemd.services.launchpad-quotas = {
     description = "Apply btrfs qgroup limits";
     wantedBy = [ "multi-user.target" ];
@@ -74,7 +79,7 @@ in
       RemainAfterExit = true;
     };
     script = ''
-      ${pkgs.btrfs-progs}/bin/btrfs qgroup limit 100g /Users/matt
+      ${pkgs.btrfs-progs}/bin/btrfs qgroup limit none /Users/matt
       ${pkgs.btrfs-progs}/bin/btrfs qgroup limit 40g /tmp
     '';
   };
