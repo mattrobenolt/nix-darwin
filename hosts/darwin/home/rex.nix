@@ -260,11 +260,11 @@
     _rex Workspace.customThemes -data "$(_rex_hex ${config.xdg.configHome}/rex/dracula-theme.json)"
 
     # ghostty config equivalents.
-    _rex Workspace.terminalFontName -string "Hack Nerd Font Mono"  # font-family
-    _rex Workspace.terminalFontPointSize -int 13                   # font-size
-    _rex Workspace.terminalCellHeightPercent -int 10               # adjust-cell-height = 10%
-    _rex Workspace.terminalCursorStyle -string beam                # cursor-style = bar
-    _rex Workspace.terminalOptionKeyBehavior -string left          # macos-option-as-alt = left
-    _rex Workspace.terminalImproveTextContrast -bool false         # minimum-contrast = 1
+    _rex Workspace.terminalFontName -string "Hack Nerd Font Mono Masked"  # font-family
+    _rex Workspace.terminalFontPointSize -int 13                          # font-size
+    _rex Workspace.terminalCellHeightPercent -int 10                      # adjust-cell-height = 10%
+    _rex Workspace.terminalCursorStyle -string bar                        # cursor-style = bar
+    _rex Workspace.terminalOptionKeyBehavior -string left                 # macos-option-as-alt = left
+    _rex Workspace.terminalImproveTextContrast -bool false                # minimum-contrast = 1
   '';
 }

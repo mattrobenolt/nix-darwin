@@ -264,6 +264,14 @@ find_rev() {
   die "nothing built in the last $DAYS days"
 }
 
+# rev_time REV — ISO 8601 committer date. ISO strings sort, so plain string
+# comparison orders two revs without parsing.
+rev_time() {
+  api "https://api.github.com/repos/NixOS/nixpkgs/commits/$1" 2>/dev/null \
+    | python3 -c 'import json,sys; print(json.load(sys.stdin)["commit"]["committer"]["date"])' 2>/dev/null \
+    || true
+}
+
 current_rev() {
   nix flake metadata "$FLAKE" --json 2>/dev/null \
     | python3 -c 'import json,sys; n=json.load(sys.stdin)["locks"]["nodes"]; print(n[n["root"]["inputs"]["nixpkgs"]]["locked"]["rev"])' 2>/dev/null \
@@ -314,6 +322,22 @@ case $cmd in
     eval_only "$rev" && { echo "eval ok: $rev"; report "$rev"; } || die "eval failed: $rev"
     ;;
   "" )
+    # Never walk backwards past a pin that already works: the channel can lag
+    # master by days, and downgrading it silently undoes a good pin.
+    cur=$(current_rev)
+    head=$(head_rev)
+    if [[ -n $cur && -n $head && $cur != "$head" ]]; then
+      cur_t=$(rev_time "$cur")
+      head_t=$(rev_time "$head")
+      if [[ -n $cur_t && -n $head_t && ! $head_t > $cur_t ]]; then
+        printf 'current      '
+        if probe "$cur"; then
+          echo "flake.lock is newer than the channel and builds; nothing to do"
+          exit 0
+        fi
+        echo "flake.lock does not build; searching anyway"
+      fi
+    fi
     find_rev
     echo
     echo "GOOD: $GOOD"

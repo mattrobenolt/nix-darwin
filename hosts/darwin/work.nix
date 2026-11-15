@@ -63,13 +63,8 @@ in
     _1password-cli
     age
     asciinema
+    ast-grep
     atuin
-    (ast-grep {
-      languages.zig = {
-        grammar = tree-sitter-grammars.tree-sitter-zig;
-        extensions = [ "zig" ];
-      };
-    })
     awscli2
     btop
     bun
@@ -128,9 +123,8 @@ in
     yj
     yq
     z53
-    zig_0_15
-    zizmor
-    zls_0_15
+    zig_0_17
+    zls_0_17
     zoxide
   ];
 
@@ -175,6 +169,7 @@ in
     casks = [
       "1password"
       "appify"
+      "affinity"
       "audacity"
       "chatgpt"
       "claude"
@@ -526,6 +521,13 @@ in
 
     echo "Clearing icon cache..."
     /usr/bin/find /private/var/folders/ -name com.apple.dock.iconcache -exec rm -f {} \; 2>/dev/null || true
+
+    # The tinycast@beta cask re-adds the quarantine attribute on every cask
+    # upgrade. Gatekeeper's per-launch notarization check for this app fails
+    # on this host, and the exec is killed with SIGKILL ("Apple could not
+    # verify"). The signature is valid, so drop the attribute.
+    echo "Clearing Tinycast Beta quarantine..."
+    /usr/bin/xattr -dr com.apple.quarantine "/Applications/Tinycast Beta.app" 2>/dev/null || true
   '';
 
   # Security configuration

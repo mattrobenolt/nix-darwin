@@ -34,6 +34,10 @@ in
   users.users.matt = {
     shell = pkgs.zsh;
     isNormalUser = true;
+    # Keep matt's systemd user manager, and so his Rex server, running at boot
+    # and after logout. The Mac reaches this box over ssh, and Rex's ssh
+    # transport talks to that personal server.
+    linger = true;
     extraGroups = [
       "wheel"
       "networkmanager"
