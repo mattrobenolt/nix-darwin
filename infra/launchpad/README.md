@@ -109,17 +109,17 @@ case where the tailnet is broken; it needs an SG change before it connects.
 ## Resize the box
 
 ```
-tofu apply -var instance_type=c9g.2xlarge
+tofu apply -var instance_type=m9g.2xlarge
 ```
 
 Or change the default in `variables.tf` and run a plain `tofu apply`. Change
 the default for a lasting resize: a bare `-var` override reverts on the next
 apply that omits it.
 
-The current size is c9g.2xlarge: 8 vCPU and 16 GiB, twice the cores of the
-m9g.xlarge it replaced at the same memory. Tofu stops the instance, changes
-the type, and starts it again. The EIP keeps the public IP stable across
-resizes.
+The current size is m9g.2xlarge: 8 vCPU and 32 GiB. It replaced c9g.2xlarge
+(same cores, half the memory) after agent load drove the box into swap thrash
+on 2026-11-16. Tofu stops the instance, changes the type, and starts it again.
+The EIP keeps the public IP stable across resizes.
 
 ## Secrets: 1Password service account
 

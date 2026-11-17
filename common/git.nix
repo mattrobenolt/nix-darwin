@@ -104,6 +104,12 @@ in
       ".zig-cache/"
       "zig-out/"
       ".pi-subagents/"
+
+      # Core dumps. kernel.core_pattern is core.%p, so dumps land as
+      # core.<pid>. Container rlimit is 0, so no bare `core` file appears,
+      # and a bare `core` entry would hide source dirs named core.
+      "core.[0-9]*"
+      "vgcore.*"
     ];
   };
 

@@ -17,9 +17,9 @@ variable "profile" {
 }
 
 variable "instance_type" {
-  description = "Instance type. c9g.2xlarge: 8 vCPU / 16 GiB. Same memory as m9g.xlarge, twice the cores."
+  description = "Instance type. m9g.2xlarge: 8 vCPU / 32 GiB. Replaced c9g.2xlarge (8 vCPU / 16 GiB) after agent load drove the box into swap thrash."
   type        = string
-  default     = "c9g.2xlarge"
+  default     = "m9g.2xlarge"
 }
 
 variable "root_volume_size" {

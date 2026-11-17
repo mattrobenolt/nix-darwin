@@ -37,4 +37,12 @@ in
     matt
     launchpad
   ];
+  # GitHub token for private flake inputs (internal repos), as a nix config
+  # fragment: `access-tokens = github.com=<token>`. Devshell evals on
+  # launchpad need it; the Mac does not. Read-only Contents on the internal
+  # repos is enough. Held by launchpad only.
+  "github-access-token.age".publicKeys = [
+    matt
+    launchpad
+  ];
 }

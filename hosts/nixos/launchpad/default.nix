@@ -219,6 +219,17 @@ in
       group = "users";
       mode = "0400";
     };
+    # GitHub token for private flake inputs, as a nix config fragment
+    # (`access-tokens = github.com=<token>`). Included from /etc/nix/nix.conf
+    # by nix.extraOptions below. Devshell evals run as matt on this box, so
+    # 0400 owned by matt is enough; root reads it through the same path.
+    github-access-token = {
+      file = ../../../secrets/github-access-token.age;
+      path = "/etc/nix/access-tokens.conf";
+      owner = "matt";
+      group = "users";
+      mode = "0400";
+    };
     # Cloudflare Tunnel token for the rex-launchpad tunnel. Read by the
     # cloudflared unit through LoadCredential, so 0400 root is enough.
     cloudflared-rex = {
@@ -614,6 +625,17 @@ in
   };
 
   nix = {
+    # Private GitHub flake inputs (the internal repos) need `access-tokens`.
+    # Nothing else works for them: netrc credentials do reach api.github.com,
+    # but the github: fetcher only switches to the authenticated tarball
+    # endpoint when it has an access token, so private repos 404 without it.
+    #
+    # The token stays out of the store. The agenix file at
+    # /etc/nix/access-tokens.conf holds the `access-tokens = ...` line, and
+    # `!include` (not `include`) tolerates a missing file: a broken secret
+    # degrades to anonymous fetches instead of breaking every nix command.
+    extraOptions = "!include /etc/nix/access-tokens.conf";
+
     settings = {
       experimental-features = [
         "nix-command"
@@ -703,11 +725,25 @@ in
     };
   };
 
-  # Same story for memory: zram alone wasn't enough when the box was 8GB.
+  # Emergency headroom only. zram absorbs the common case. A large swapfile on
+  # gp3 turns an OOM into minutes of page thrash: with 16 GiB of disk swap the
+  # box took 4m24s to stop on 2026-11-16, because shutdown could not make
+  # progress while the guest was paging.
   swapDevices = [
     {
       device = "/swapfile";
-      size = 16384;
+      size = 4096;
     }
   ];
+
+  # Reclaim page cache before swapping anonymous pages, and keep the allocator
+  # out of the low-watermark stall that makes sshd unreachable.
+  boot.kernel.sysctl = {
+    "vm.swappiness" = 10;
+    "vm.min_free_kbytes" = 262144;
+  };
+
+  # No interactive user sits in front of this box. Kill the largest consumer
+  # when memory runs out instead of letting the kernel freeze the host.
+  services.earlyoom.enable = true;
 }
