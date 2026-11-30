@@ -1,4 +1,9 @@
-{ pkgs, lib, ... }:
+{
+  pkgs,
+  lib,
+  inputs,
+  ...
+}:
 
 {
   # macOS system configuration. This file is imported only by the Darwin host
@@ -26,6 +31,9 @@
     whois
     zellij
     zsh
+    # pin management. Taken from the flake's tack pin, not nixpkgs, so the CLI
+    # matches the resolver that wrote .tack/pins.lock.json.
+    inputs.tack.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
 
   # Nix configuration

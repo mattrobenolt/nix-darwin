@@ -70,7 +70,6 @@ in
     bun
     clang
     deadnix
-    delta
     difftastic
     dust
     entr
@@ -178,6 +177,8 @@ in
       "imageoptim"
       "inbox"
       "istat-menus"
+      "ladybird"
+      "linear"
       "macshot"
       "notion"
       "obsidian"
@@ -366,36 +367,38 @@ in
     # through /etc/services ("ssh" => 22), so sshd_config cannot move it.
     # Run a separate sshd under launchd instead; it still reads the system
     # sshd_config, so host keys, PAM, and authorized keys are unchanged.
-    daemons.sshd-2222.serviceConfig = {
-      Label = "org.nixos.sshd-2222";
-      ProgramArguments = [
-        "/usr/sbin/sshd"
-        "-D"
-        "-p"
-        "2222"
-      ];
-      RunAtLoad = true;
-      KeepAlive = true;
-      StandardErrorPath = "/var/log/sshd-2222.log";
-    };
-
-    # The nix-darwin tailscale module sets RunAtLoad only; keep the daemon
-    # alive the way the Homebrew service did.
-    daemons.tailscaled.serviceConfig.KeepAlive = true;
-
-    # Keep DNS on 127.0.0.1 when DHCP or Tailscale changes network settings.
-    # z53 already forwards ts.net. queries to Tailscale.
-    daemons.enforce-dns = {
-      script = ''
-        if /usr/sbin/networksetup -getinfo "Wi-Fi" &>/dev/null 2>&1; then
-          /usr/sbin/networksetup -setdnsservers "Wi-Fi" 127.0.0.1 2>/dev/null || true
-        fi
-        # Keep Tailscale from re-injecting its MagicDNS resolver.
-        ${pkgs.tailscale}/bin/tailscale set --accept-dns=false 2>/dev/null || true
-      '';
-      serviceConfig = {
+    daemons = {
+      sshd-2222.serviceConfig = {
+        Label = "org.nixos.sshd-2222";
+        ProgramArguments = [
+          "/usr/sbin/sshd"
+          "-D"
+          "-p"
+          "2222"
+        ];
         RunAtLoad = true;
-        StartInterval = 3600; # Check every hour
+        KeepAlive = true;
+        StandardErrorPath = "/var/log/sshd-2222.log";
+      };
+
+      # The nix-darwin tailscale module sets RunAtLoad only; keep the daemon
+      # alive the way the Homebrew service did.
+      tailscaled.serviceConfig.KeepAlive = true;
+
+      # Keep DNS on 127.0.0.1 when DHCP or Tailscale changes network settings.
+      # z53 already forwards ts.net. queries to Tailscale.
+      enforce-dns = {
+        script = ''
+          if /usr/sbin/networksetup -getinfo "Wi-Fi" &>/dev/null 2>&1; then
+            /usr/sbin/networksetup -setdnsservers "Wi-Fi" 127.0.0.1 2>/dev/null || true
+          fi
+          # Keep Tailscale from re-injecting its MagicDNS resolver.
+          ${pkgs.tailscale}/bin/tailscale set --accept-dns=false 2>/dev/null || true
+        '';
+        serviceConfig = {
+          RunAtLoad = true;
+          StartInterval = 3600; # Check every hour
+        };
       };
     };
 

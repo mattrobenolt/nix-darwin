@@ -26,7 +26,7 @@ hosts/
     orbstack/     OrbStack VM (agent state shared with the Mac)
 infra/launchpad/   OpenTofu: EC2 networking + instance, bring-up runbook
 secrets/          agenix-encrypted secrets + recipient rules
-scripts/          flake input updater (just update), launchpad rebirth
+scripts/          launchpad rebirth, nixpkgs canary
 docs/             launchpad design doc
 Justfile          check / apply / fmt / lint / update, remote-* for launchpad
 ```
@@ -38,7 +38,7 @@ Everything goes through the Justfile from the repo root — the recipes pick the
 ```bash
 just check    # build the config, no switch
 just apply    # rebuild + switch
-just update   # bump flake inputs (interactive picker)
+just update   # bump pins (all, or a group: core, neovim, tooling)
 ```
 
 `launchpad` is remote. Build it on the box itself, so the Linux closure never lands on the Mac:

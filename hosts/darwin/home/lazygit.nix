@@ -8,7 +8,9 @@ _:
         pagers = [
           {
             colorArg = "always";
-            pager = "delta --dark --paging=never --line-numbers --hyperlinks --hyperlinks-file-link-format=\"lazygit-edit://{path}:{line}\"";
+            # Display options come from the [delta] section in git config.
+            # Only lazygit's own file-link handler belongs here.
+            pager = "delta --paging=never --hyperlinks-file-link-format=\"lazygit-edit://{path}:{line}\"";
           }
         ];
       };

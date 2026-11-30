@@ -24,12 +24,6 @@ in
     matt
     launchpad
   ];
-  # Rex package-repository token, in netrc format, for the private preview
-  # flake. The Mac keeps a plain 0600 copy; launchpad gets this via agenix.
-  "rex-package-token.age".publicKeys = [
-    matt
-    launchpad
-  ];
   # Token for the rex-launchpad Cloudflare Tunnel (private access for Rex on
   # iOS). Held by launchpad only; the token is issued from the Zero Trust
   # dashboard and authenticates the outbound connector.

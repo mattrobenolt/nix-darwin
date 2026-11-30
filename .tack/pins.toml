@@ -1,0 +1,93 @@
+# tack pins. `tack update` resolves these and writes pins.lock.json; the flake
+# reads both through `import ./.tack`.
+#
+# A pin's `group` lets `just update core` (or `neovim`, `tooling`) move a
+# subset. Groups are not inherited: a pin belongs to exactly one. Splitting a
+# pin out later is a one-line edit here.
+
+[tack]
+# Let other tack projects that pin this repo override our pins. Harmless here,
+# and it keeps the flake shaped like tack's own template.
+recomposable = true
+
+# Any input named nixpkgs, at any depth, follows ours. This replaces the
+# per-input `inputs.nixpkgs.follows = "nixpkgs"` boilerplate.
+[all_follow]
+nixpkgs = "nixpkgs"
+
+[inputs.nixpkgs]
+url = "github:NixOS/nixpkgs/nixos-unstable"
+group = "core"
+
+[inputs.nix-darwin]
+url = "github:nix-darwin/nix-darwin/master"
+group = "core"
+
+[inputs.home-manager]
+url = "github:nix-community/home-manager"
+group = "core"
+
+[inputs.llm-agents]
+url = "github:numtide/llm-agents.nix"
+group = "core"
+
+# Fork of nixpkgs carrying mattware-only packages. Belongs to core so it moves
+# with nixpkgs; the overlay expects the two to match.
+[inputs.mattware]
+url = "github:mattrobenolt/nixpkgs"
+group = "core"
+
+[inputs.nixvim]
+url = "github:nix-community/nixvim"
+group = "core"
+
+[inputs.nix-index-database]
+url = "github:nix-community/nix-index-database"
+group = "core"
+
+[inputs.agenix]
+url = "github:ryantm/agenix"
+group = "core"
+
+[inputs.neovim-nightly-overlay]
+url = "github:nix-community/neovim-nightly-overlay"
+group = "neovim"
+
+[inputs.porthole]
+url = "github:mattrobenolt/porthole"
+group = "core"
+
+[inputs.z53]
+url = "github:mattrobenolt/z53"
+group = "core"
+
+# TR-100 machine report (launchpad login banner). aarch64-linux only, matching
+# the one host that uses it.
+[inputs.usgc-machine-report]
+url = "github:mattrobenolt/usgc-machine-report"
+group = "core"
+
+[inputs.usgc-machine-report.follows]
+mattware = "mattware"
+
+# gh extension: isolated git worktrees for PRs, issues, and workflow runs.
+# Not in nixpkgs. The flake ships the extension as packages.default, with bash,
+# git, gum and jq on its PATH, which is exactly what programs.gh.extensions
+# wants.
+[inputs.gh-worktree]
+url = "github:gh-extensions/gh-worktree"
+group = "core"
+
+# Rex Linux server (preview channel). The package repository is public. The
+# launchpad package follows the host nixpkgs so its glibc and PAM match
+# /etc/pam.d.
+[inputs.rex]
+url = "https://pkgs.superlogical.com/rex/nix/snapshot.tar.gz"
+group = "core"
+
+# The tack CLI itself. Tracking release tags keeps the binary on PATH in step
+# with the resolver that wrote pins.lock.json.
+[inputs.tack]
+url = "github:manic-systems/tack"
+tag = "v{version}"
+group = "tooling"

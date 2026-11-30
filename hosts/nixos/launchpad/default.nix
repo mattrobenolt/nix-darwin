@@ -61,38 +61,14 @@ in
     };
   };
 
-  # /tmp gets a qgroup cap because agents treat it as scratch and nothing
-  # reclaims it. Home does not: it shares the pool with /nix, and a second
-  # ceiling below the pool size turns a full disk into EDQUOT while df still
-  # reports free space. The pool bounds home.
-  #
-  # Limits are physical after compression (btrfs -c is the default), so 40g of
-  # quota holds roughly 100G of logical data at zstd:1. Limits persist on the
-  # filesystem, so this oneshot states the intent on every boot: it clears any
-  # leftover cap on home and reapplies the /tmp one.
-  systemd.services.launchpad-quotas = {
-    description = "Apply btrfs qgroup limits";
-    wantedBy = [ "multi-user.target" ];
-    after = [ "local-fs.target" ];
-    serviceConfig = {
-      Type = "oneshot";
-      RemainAfterExit = true;
-    };
-    script = ''
-      ${pkgs.btrfs-progs}/bin/btrfs qgroup limit none /Users/matt
-      ${pkgs.btrfs-progs}/bin/btrfs qgroup limit 40g /tmp
-    '';
-  };
-
   time.timeZone = "America/Los_Angeles";
   system.stateVersion = "26.05";
 
   # Agents treat /tmp as a scratch space (nix-shell, zig, bun, node-gyp) and
   # ~100G accumulated before anyone noticed. EBS persists across stop/start,
   # so nothing ever cleaned it. Wipe /tmp at every boot.
-  boot.tmp.cleanOnBoot = true;
-
   boot = {
+    tmp.cleanOnBoot = true;
     kernelPackages = pkgs.linuxPackages_latest;
     kernel.sysctl."kernel.task_delayacct" = 1;
     # Match the GC posture below: only current + previous is kept, so
@@ -208,17 +184,6 @@ in
       mode = "0600";
       symlink = false;
     };
-    # Rex's private package-repository token, in netrc format. Nix reads it
-    # from its default /etc/nix/netrc when it fetches the Rex flake. Both root
-    # (the daemon) and matt (remote builds run as root, local CLI as matt) must
-    # read it; 0400 owned by matt covers both.
-    rex-package-token = {
-      file = ../../../secrets/rex-package-token.age;
-      path = "/etc/nix/netrc";
-      owner = "matt";
-      group = "users";
-      mode = "0400";
-    };
     # GitHub token for private flake inputs, as a nix config fragment
     # (`access-tokens = github.com=<token>`). Included from /etc/nix/nix.conf
     # by nix.extraOptions below. Devshell evals run as matt on this box, so
@@ -277,6 +242,75 @@ in
 
   systemd = {
     services = {
+      # /tmp gets a qgroup cap because agents treat it as scratch and nothing
+      # reclaims it. Home does not: it shares the pool with /nix, and a second
+      # ceiling below the pool size turns a full disk into EDQUOT while df still
+      # reports free space. The pool bounds home.
+      #
+      # Limits are physical after compression (btrfs -c is the default), so 40g of
+      # quota holds roughly 100G of logical data at zstd:1. Limits persist on the
+      # filesystem, so this oneshot states the intent on every boot: it clears any
+      # leftover cap on home and reapplies the /tmp one.
+      launchpad-quotas = {
+        description = "Apply btrfs qgroup limits";
+        wantedBy = [ "multi-user.target" ];
+        after = [ "local-fs.target" ];
+        serviceConfig = {
+          Type = "oneshot";
+          RemainAfterExit = true;
+        };
+        script = ''
+          ${pkgs.btrfs-progs}/bin/btrfs qgroup limit none /Users/matt
+          ${pkgs.btrfs-progs}/bin/btrfs qgroup limit 40g /tmp
+        '';
+      };
+
+      # .direnv/ dirs are pure cache, but the symlinks inside them
+      # (flake-profile-*, flake-inputs/, nix-profile-*) are registered gcroots
+      # pinning each project's devshell closure in the store — and gcroots never
+      # age out, so nix.gc below reclaims none of it. Agents abandon worktrees
+      # without deleting them, so the pins accumulate. nix-direnv touch(1)s those
+      # symlinks on every cache hit, so the newest symlink mtime tracks last
+      # actual use. Prune .direnv dirs idle past the cutoff: that dangles the
+      # gcroots, the next daily nix-gc reclaims the closures, and the next
+      # direnv entry in that project rebuilds from scratch.
+      direnv-prune = {
+        description = "Prune idle .direnv dirs (drops their devshell gcroots)";
+        serviceConfig = {
+          Type = "oneshot";
+          User = "matt";
+        };
+        script = ''
+          set -euo pipefail
+          # users.users.matt.home (unconventional on purpose; see below)
+          home="/Users/matt"
+          idle=$((14 * 24 * 60 * 60))
+          now=$(${pkgs.coreutils}/bin/date +%s)
+          cutoff=$((now - idle))
+
+          # --no-ignore: .direnv is gitignored in every repo. --hidden: it is
+          # dot-prefixed. The excludes only save walk time: dependency, build,
+          # and container trees can never hold a .direnv.
+          while IFS= read -r d; do
+            newest=0
+            for link in "$d"/flake-profile-* "$d"/flake-inputs/* "$d"/nix-profile-* "$d"/flake-tmp-profile.*; do
+              [[ -L "$link" ]] || continue
+              m=$(${pkgs.coreutils}/bin/stat -c %Y "$link")
+              if ((m > newest)); then
+                newest=$m
+              fi
+            done
+            # newest=0 means no nix gcroots (e.g. a layout-python-only dir):
+            # nothing is pinned, so leave it alone.
+            if ((newest > 0 && newest < cutoff)); then
+              age=$(((now - newest) / 86400))
+              echo "pruned $d (gcroots last refreshed $age days ago)"
+              ${pkgs.coreutils}/bin/rm -rf "$d"
+            fi
+          done < <(${pkgs.fd}/bin/fd --hidden --no-ignore --exclude .git --exclude node_modules --exclude target --exclude containers '^\.direnv$' "$home")
+        '';
+      };
+
       # Cloudflare Tunnel for the iPhone path to Rex. Outbound only: the
       # connector dials Cloudflare's edge, so the security group stays
       # egress-only and no port is published. The account-level CIDR route
@@ -431,40 +465,53 @@ in
       "d /Users 0755 root root -"
     ];
 
-    timers.qmd-embed = {
-      description = "qmd re-index every 15min";
-      wantedBy = [ "timers.target" ];
-      timerConfig = {
-        OnCalendar = "*:0/15";
-        # Box stops and starts; run missed embeds at boot.
-        Persistent = true;
+    timers = {
+      direnv-prune = {
+        wantedBy = [ "timers.target" ];
+        timerConfig = {
+          # Ahead of nix.gc's midnight daily run, so a day's pruning is
+          # reclaimed by the immediately following GC.
+          OnCalendar = "*-*-* 23:00:00";
+          # The box stops and starts on demand; catch up missed runs on boot.
+          Persistent = true;
+        };
       };
-    };
 
-    timers.launchpad-cache-prune = {
-      description = "Prune idle build caches daily";
-      wantedBy = [ "timers.target" ];
-      timerConfig = {
-        OnCalendar = "*-*-* 22:30:00";
-        Persistent = true;
+      qmd-embed = {
+        description = "qmd re-index every 15min";
+        wantedBy = [ "timers.target" ];
+        timerConfig = {
+          OnCalendar = "*:0/15";
+          # Box stops and starts; run missed embeds at boot.
+          Persistent = true;
+        };
       };
-    };
 
-    # Runs after direnv-prune and before nix-gc, so the freed closures are
-    # collected the same night.
-    timers.launchpad-generation-prune = {
-      description = "Delete old generations before the nightly GC";
-      wantedBy = [ "timers.target" ];
-      timerConfig = {
-        OnCalendar = "*-*-* 23:30:00";
-        Persistent = true;
+      launchpad-cache-prune = {
+        description = "Prune idle build caches daily";
+        wantedBy = [ "timers.target" ];
+        timerConfig = {
+          OnCalendar = "*-*-* 22:30:00";
+          Persistent = true;
+        };
       };
-    };
 
-    timers.launchpad-disk-check = {
-      description = "Check filesystem usage hourly";
-      wantedBy = [ "timers.target" ];
-      timerConfig.OnCalendar = "hourly";
+      # Runs after direnv-prune and before nix-gc, so the freed closures are
+      # collected the same night.
+      launchpad-generation-prune = {
+        description = "Delete old generations before the nightly GC";
+        wantedBy = [ "timers.target" ];
+        timerConfig = {
+          OnCalendar = "*-*-* 23:30:00";
+          Persistent = true;
+        };
+      };
+
+      launchpad-disk-check = {
+        description = "Check filesystem usage hourly";
+        wantedBy = [ "timers.target" ];
+        timerConfig.OnCalendar = "hourly";
+      };
     };
   };
 
@@ -665,63 +712,6 @@ in
       automatic = true;
       dates = "daily";
       options = "--delete-older-than 1d";
-    };
-  };
-
-  # .direnv/ dirs are pure cache, but the symlinks inside them
-  # (flake-profile-*, flake-inputs/, nix-profile-*) are registered gcroots
-  # pinning each project's devshell closure in the store — and gcroots never
-  # age out, so nix.gc above reclaims none of it. Agents abandon worktrees
-  # without deleting them, so the pins accumulate. nix-direnv touch(1)s those
-  # symlinks on every cache hit, so the newest symlink mtime tracks last
-  # actual use. Prune .direnv dirs idle past the cutoff: that dangles the
-  # gcroots, the next daily nix-gc reclaims the closures, and the next
-  # direnv entry in that project rebuilds from scratch.
-  systemd.services.direnv-prune = {
-    description = "Prune idle .direnv dirs (drops their devshell gcroots)";
-    serviceConfig = {
-      Type = "oneshot";
-      User = "matt";
-    };
-    script = ''
-      set -euo pipefail
-      # users.users.matt.home (unconventional on purpose; see above)
-      home="/Users/matt"
-      idle=$((14 * 24 * 60 * 60))
-      now=$(${pkgs.coreutils}/bin/date +%s)
-      cutoff=$((now - idle))
-
-      # --no-ignore: .direnv is gitignored in every repo. --hidden: it is
-      # dot-prefixed. The excludes only save walk time: dependency, build,
-      # and container trees can never hold a .direnv.
-      while IFS= read -r d; do
-        newest=0
-        for link in "$d"/flake-profile-* "$d"/flake-inputs/* "$d"/nix-profile-* "$d"/flake-tmp-profile.*; do
-          [[ -L "$link" ]] || continue
-          m=$(${pkgs.coreutils}/bin/stat -c %Y "$link")
-          if ((m > newest)); then
-            newest=$m
-          fi
-        done
-        # newest=0 means no nix gcroots (e.g. a layout-python-only dir):
-        # nothing is pinned, so leave it alone.
-        if ((newest > 0 && newest < cutoff)); then
-          age=$(((now - newest) / 86400))
-          echo "pruned $d (gcroots last refreshed $age days ago)"
-          ${pkgs.coreutils}/bin/rm -rf "$d"
-        fi
-      done < <(${pkgs.fd}/bin/fd --hidden --no-ignore --exclude .git --exclude node_modules --exclude target --exclude containers '^\.direnv$' "$home")
-    '';
-  };
-
-  systemd.timers.direnv-prune = {
-    wantedBy = [ "timers.target" ];
-    timerConfig = {
-      # Ahead of nix.gc's midnight daily run, so a day's pruning is
-      # reclaimed by the immediately following GC.
-      OnCalendar = "*-*-* 23:00:00";
-      # The box stops and starts on demand; catch up missed runs on boot.
-      Persistent = true;
     };
   };
 

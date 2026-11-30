@@ -3,7 +3,9 @@ _:
 {
   programs.hunk = {
     enable = true;
-    enableGitIntegration = true;
+    # delta owns the git pager. Hunk stays installed and is still launched
+    # explicitly for reviews (see hosts/darwin/home/hunk.lua).
+    enableGitIntegration = false;
     settings = {
       theme = "custom";
       line_numbers = true;

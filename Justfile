@@ -107,24 +107,33 @@ canary *args:
 [doc("Format all nix files")]
 [group("nix")]
 fmt:
-    nix fmt -- --tree-root .
+    nix fmt -- --tree-root . --excludes '.tack/*'
 
 [doc("Check for linting issues")]
 [group("nix")]
 lint:
-    statix check --ignore .direnv --ignore '**/hardware-configuration.nix' .
-    fd --extension nix --exclude hardware-configuration.nix --exclude .direnv --exec-batch deadnix
+    statix check --ignore .direnv --ignore .tack --ignore '**/hardware-configuration.nix' .
+    fd --extension nix --exclude hardware-configuration.nix --exclude .direnv --exclude .tack --exec-batch deadnix
 
 [doc("Fix linting issues automatically")]
 [group("nix")]
 fix:
-    statix fix --ignore .direnv --ignore '**/hardware-configuration.nix' .
-    fd --extension nix --exclude hardware-configuration.nix --exclude .direnv --exec-batch deadnix --edit
+    statix fix --ignore .direnv --ignore .tack --ignore '**/hardware-configuration.nix' .
+    fd --extension nix --exclude hardware-configuration.nix --exclude .direnv --exclude .tack --exec-batch deadnix --edit
 
-[doc("Update flake inputs. Groups: core neovim rex (omit for interactive picker)")]
+# tack checks upstream through the forge API, not git, so it needs a token:
+# anonymous GitHub allows about 40 lookups an hour, then pins stay put. gh
+# already holds one. TACK_NIX_CONF_TOKENS=1 does not work here: the
+# access-tokens in nix.conf do not reach tack under this nix.
+[doc("Update pins. Groups: core neovim tooling (omit for everything)")]
 [group("scripts")]
-update *groups:
-    @nu scripts/update.nu {{ groups }}
+update *pins:
+    tack update {{ pins }}
+
+[doc("Show pin drift without writing the lock. Same groups as `just update`")]
+[group("scripts")]
+look *pins:
+    tack look {{ pins }}
 
 [doc("Edit an agenix secret and stage it, e.g. `just secret cloudflared-rex`")]
 [group("scripts")]

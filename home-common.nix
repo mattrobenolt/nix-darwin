@@ -6,6 +6,7 @@
   imports = [
     inputs.mattware.homeModules.hunk
     inputs.nix-index-database.homeModules.default
+    ./common/gh.nix
     ./common/git.nix
     ./common/hunk.nix
     ./common/starship.nix

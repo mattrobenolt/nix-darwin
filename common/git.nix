@@ -97,6 +97,7 @@ in
       "*.kdl"
       "codebook.toml"
       ".zed/"
+      ".github/worktrees/"
 
       ".opencode/"
       ".claude/"

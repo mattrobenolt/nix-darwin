@@ -16,12 +16,13 @@ just apply    # rebuild and switch
 just fmt      # format all Nix files
 just lint     # statix + deadnix
 just fix      # auto-fix lint issues
-just update   # bump flake inputs (interactive gum picker)
+just update   # bump pins: all of them, or a group (core, neovim, tooling)
+just look     # show pin drift without writing the lock
 ```
 
 `just apply` prompts for sudo when activation needs it. For validation work, prefer `just check`.
 
-`nix develop` provides the tooling: just, statix, deadnix, nixfmt, fd, gum, nushell, agenix, nixos-rebuild, tofu, awscli2. After the first apply, `just` is a system package on the Mac and a home package on the NixOS hosts.
+`nix develop` provides the tooling: just, statix, deadnix, nixfmt, fd, gum, nushell, agenix, tack, nixos-rebuild, tofu, awscli2. After the first apply, `just` is a system package on the Mac and a home package on the NixOS hosts.
 
 ### launchpad recipes (remote EC2 box)
 
@@ -77,8 +78,20 @@ this repo — evaluation happens locally and the build runs on the box.
 | `hosts/nixos/orbstack/` | OrbStack VM: symlinks agent state from the Mac via `/mnt/mac`. |
 | `infra/launchpad/` | OpenTofu for the EC2 box. Boundary rule: tofu owns everything outside the guest. NixOS owns everything inside it. Bring-up runbook: `infra/launchpad/README.md`. |
 | `secrets/` | agenix `.age` files plus `secrets.nix` recipient rules. |
-| `scripts/` | `update.nu` behind `just update`. `launchpad-bootstrap` for box rebirths. |
+| `scripts/` | `launchpad-bootstrap` for box rebirths, `nixpkgs-canary`. |
 | `docs/` | `ec2-agent-box.md`, the launchpad design doc. |
+| `.tack/` | Pins: `pins.toml` declares them, `pins.lock.json` locks them, `default.nix` is the resolver. See Pins below. |
+
+### Pins (tack)
+
+Inputs do not live in `flake.nix`. `.tack/pins.toml` declares them and `.tack/pins.lock.json` locks them. The flake imports `.tack` and has no `inputs` block, so `nix flake update` does nothing. Use `just update`.
+
+- Add a pin with `tack add <name> <url>`. Set `group` in `pins.toml` afterwards.
+- Groups are `core`, `neovim` and `tooling`. A pin belongs to one group. `just update` with no argument updates every pin.
+- `[all_follow] nixpkgs = "nixpkgs"` makes every input named nixpkgs follow ours, at any depth. Do not add `follows` entries for nixpkgs by hand.
+- `.tack/pins.lock.json` must be tracked by git. Evaluation reads it from the flake source, so an untracked lock file fails the build, as an untracked secret does.
+- tack reads upstream commits through the forge API, not git. `just update` exports `GH_TOKEN` from `gh auth token`. Without a token, GitHub rate limits the run after about 40 lookups and the remaining pins keep their locked revision. `TACK_NIX_CONF_TOKENS=1` does not help here: the access-tokens in `nix.conf` do not reach tack under this nix.
+- The `tack` CLI comes from the `tack` pin, so the binary matches the resolver that wrote the lock. Move it with `just update tooling`. After a CLI bump, run `tack init --resolver` to regenerate `.tack/default.nix`.
 
 ### Package Management Strategy
 

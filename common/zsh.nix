@@ -80,7 +80,7 @@
         # Pi refuses OSC 52 when DISPLAY is set (the host console), but over
         # rex the real clipboard lives in the client app. Force OSC 52 so
         # copies inside rex panes reach the Mac's clipboard.
-        if [[ -n "$REX_SESSION" ]]; then
+        if [[ -n "$REX_BLOCK" ]]; then
           export PI_CLIPBOARD_OSC52=1
         fi
 

@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, inputs, ... }:
 
 # Shared home-manager layer for all NixOS hosts (orbstack, nixos, launchpad).
 # home-common.nix holds the cross-OS config (Mac included); this adds the
@@ -54,6 +54,9 @@
       whois
       yq
       zoxide
+      # pin management, from the flake's tack pin so the CLI matches the
+      # resolver that wrote .tack/pins.lock.json.
+      inputs.tack.packages.${pkgs.stdenv.hostPlatform.system}.default
     ];
   };
 
@@ -65,6 +68,15 @@
   home.sessionVariablesExtra = ''
     export ZIG_LOCAL_CACHE_DIR="$HOME/.cache/zig"
     export ZIG_LOCAL_PKG_DIR="$HOME/.cache/zig-pkg"
+  '';
+
+  # Rex reads this on every host that has a server. pi reports its own resume
+  # command with OSC 7577 (`pi --session <file>`); without a rule Rex holds the
+  # record and resumes nothing. Matches hosts/darwin/home/rex.nix.
+  xdg.configFile."rex/init.lua".text = ''
+    rex.set("resume.trust.pi", {
+      command = { "pi", "--session", rex.match.under("~/.pi/agent/sessions") },
+    })
   '';
 
   programs = {

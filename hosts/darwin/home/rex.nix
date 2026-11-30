@@ -12,16 +12,38 @@
       -- Managed by home-manager (hosts/darwin/home/rex.nix).
       -- Ref: https://www.superlogical.com/rex/docs/reference/lua.md
 
-      -- shift+enter inserts a newline without running the line.
-      -- Matches ghostty: keybind = shift+enter=text:\n
-      rex.bind("shift+enter", function(ctx, ev)
-        rex.block.call("com.superlogical.terminal", "write", { data = "\n" })
-        return true
-      end)
+      -- Trust pi's own OSC 7577 reports. Without a rule Rex holds the record
+      -- ("no_rule") and resumes nothing. pi reports `pi --session <file>` with
+      -- the session path under the sessions directory.
+      rex.set("resume.trust.pi", {
+        command = { "pi", "--session", rex.match.under("~/.pi/agent/sessions") },
+      })
 
-      -- Hunk review bridge: cmd+shift+r opens a live review beside the agent
-      -- pane and wires its notes back to that pane. See rex/hunk.lua.
-      dofile((os.getenv("XDG_CONFIG_HOME") or (os.getenv("HOME") .. "/.config")) .. "/rex/hunk.lua")
+      -- Open the focused pane's working directory in Zed: the command palette
+      -- entry for `zed {cwd}`. Unbound on purpose; bind it with
+      --   rex.bind("cmd+shift+o", "open_in_zed")
+      rex.action{
+        name = "open_in_zed",
+        title = "Open in Zed",
+        description = "Open the working directory of this pane in Zed",
+        category = "Workspace",
+        keywords = "editor project folder",
+        run = function(ctx, args)
+          local p = rex.block.call("com.superlogical.terminal", "process", { block_id = ctx.block_id })
+          local cwd = p and (p.foreground or p.child or {}).cwd
+          if not cwd then error("cannot read this pane's working directory", 0) end
+          -- Absolute path: actions run inside the app, whose launchd PATH is
+          -- /usr/bin:/bin:/usr/sbin:/sbin. That misses /usr/local/bin, where
+          -- Zed's CLI symlink lives. `rex do` scripts run in the CLI process
+          -- instead, so probing PATH there shows the shell's, not this one.
+          local h, err = rex.exec.start(
+            { "/usr/local/bin/zed", cwd },
+            { cwd = cwd, detach = true }
+          )
+          if not h then error(err, 0) end
+          return { cwd = cwd }
+        end,
+      }
     '';
 
     # rex.on only works under `rex do`, never in init.lua, so tab labels
@@ -219,16 +241,6 @@
         }
       ]
     '';
-
-    # cmd+shift+r opens Hunk beside the focused agent pane. Placement lives
-    # in the action; link the file so tuning it needs only `rex config reload`.
-    "rex/hunk.lua".source =
-      config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.config/nix-darwin/hosts/darwin/home/hunk.lua";
-
-    # Linked from the checkout, not copied, so tweaking the handoff prompt
-    # needs only a Hunk restart. Inert unless launched with REX_AGENT_BLOCK.
-    "hunk/extensions/rex-handoff.ts".source =
-      config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.config/nix-darwin/hosts/darwin/home/hunk-rex-handoff.ts";
   };
 
   # Rex's Ghostty migration only searches ~/Library/Application

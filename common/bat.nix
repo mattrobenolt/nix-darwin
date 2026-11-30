@@ -1,4 +1,4 @@
-_:
+{ pkgs, ... }:
 
 {
   programs.bat = {
@@ -7,7 +7,7 @@ _:
       theme = "Dracula";
       style = "numbers";
       paging = "always";
-      pager = "less -RF";
+      pager = "${pkgs.less}/bin/less -RF";
     };
   };
 }

@@ -1,59 +1,18 @@
 {
-  inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    nix-darwin = {
-      url = "github:nix-darwin/nix-darwin/master";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    mattware.url = "github:mattrobenolt/nixpkgs";
-    porthole.url = "github:mattrobenolt/porthole";
-    z53.url = "github:mattrobenolt/z53";
-    # TR-100 machine report (launchpad login banner). aarch64-linux only,
-    # matching the one host that uses it.
-    usgc-machine-report = {
-      url = "github:mattrobenolt/usgc-machine-report";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.mattware.follows = "mattware";
-    };
-    home-manager.url = "github:nix-community/home-manager";
-    nix-index-database = {
-      url = "github:nix-community/nix-index-database";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    llm-agents.url = "github:numtide/llm-agents.nix";
-
-    agenix = {
-      url = "github:ryantm/agenix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    neovim-nightly-overlay.url = "github:nix-community/neovim-nightly-overlay";
-    nixvim = {
-      url = "github:nix-community/nixvim";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    # Rex Linux server (preview channel). The package repository is private;
-    # Nix reads the token from ~/.config/rex/packages.netrc on the Mac and from
-    # agenix at /etc/nix/netrc on launchpad. The launchpad package follows the
-    # host nixpkgs so its glibc and PAM match /etc/pam.d.
-    rex = {
-      url = "https://pkgs.superlogical.com/rex/nix/snapshot.tar.gz";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-  };
-
+  # Inputs live in .tack/pins.toml and .tack/pins.lock.json, not here: a flake
+  # with no inputs lets tack fetch each pin itself. `tack update` rewrites the
+  # lock; `tack look` shows drift.
   outputs =
-    {
-      self,
-      nixpkgs,
-      mattware,
-      nix-darwin,
-      home-manager,
-      llm-agents,
-      ...
-    }@inputs:
+    { self, ... }@args:
     let
+      inputs = (import ./.tack) { overrides = args.tackOverrides or { }; };
+      inherit (inputs)
+        nixpkgs
+        mattware
+        nix-darwin
+        home-manager
+        llm-agents
+        ;
       forAllSystems = nixpkgs.lib.genAttrs [
         "aarch64-darwin"
         "x86_64-linux"
@@ -90,8 +49,15 @@
               # the nixpkgs attr doesn't exist under this name; use the input's
               # own package so CLI and module versions match.
               inputs.agenix.packages.${system}.default
+              # pin management. Comes from the tack pin so the CLI matches the
+              # resolver that wrote .tack/pins.lock.json.
+              inputs.tack.packages.${system}.default
             ];
+          shellHook = ''
+            export GH_TOKEN=$(${nixpkgs.legacyPackages.${system}.gh}/bin/gh auth token)
+          '';
         };
+
       });
       # ============================================================================
       # macOS Systems (nix-darwin)
