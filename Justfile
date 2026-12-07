@@ -44,14 +44,16 @@ apply:
 remote-check flake=".":
     # Short temporary paths keep SSH control sockets below the macOS path limit.
     # The target host keeps the Linux closure off the Mac.
-    TMPDIR=/tmp nixos-rebuild build --flake "{{ flake }}#launchpad" --target-host root@{{
-    launchpad_host }} --build-host root@{{ launchpad_host }}
+    # Driven like the desktop: matt with --elevate sudo. sudo is passwordless
+    # for wheel on the box, so there is no reason to log in as root.
+    TMPDIR=/tmp nixos-rebuild build --flake "{{ flake }}#launchpad" --target-host matt@{{
+    launchpad_host }} --build-host matt@{{ launchpad_host }} --elevate sudo
 
 [doc("Rebuild and switch launchpad. Pass a flake reference to exclude uncommitted changes.")]
 [group("remote")]
 remote-apply flake=".":
-    TMPDIR=/tmp nixos-rebuild switch --flake "{{ flake }}#launchpad" --target-host root@{{
-    launchpad_host }} --build-host root@{{ launchpad_host }}
+    TMPDIR=/tmp nixos-rebuild switch --flake "{{ flake }}#launchpad" --target-host matt@{{
+    launchpad_host }} --build-host matt@{{ launchpad_host }} --elevate sudo
 
 [doc("Start the launchpad instance and wait for SSH")]
 [group("remote")]
@@ -120,6 +122,24 @@ lint:
 fix:
     statix fix --ignore .direnv --ignore .tack --ignore '**/hardware-configuration.nix' .
     fd --extension nix --exclude hardware-configuration.nix --exclude .direnv --exclude .tack --exec-batch deadnix --edit
+
+# The tap formula builds oMLX without its native Metal kernels, and Qwen4 falls
+# back to slow paths without them. nix-darwin cannot pass build options to brew,
+# and homebrew.onActivation.upgrade rebuilds the formula plain on a version bump,
+# so this has to be run by hand afterwards. DEVELOPER_DIR must point at Xcode:
+# this shell exports the nix apple-sdk instead, which has no xcodebuild.
+[doc("Rebuild oMLX with its native Metal kernels, and add xgrammar")]
+[group("scripts")]
+[macos]
+omlx-kernels:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
+    brew reinstall jundot/omlx/omlx --with-custom-kernel
+    # Qwen4's tokenizer ships as remote code and imports xgrammar, so the load
+    # fails without it even though inference never touches it.
+    /opt/homebrew/opt/omlx/libexec/bin/pip install --quiet xgrammar
+    /opt/homebrew/opt/omlx/libexec/bin/python -c 'from omlx.custom_kernels import native_kernel_status as status; bad = [k for k, v in status().items() if not v["available"]]; print("kernels missing: " + str(bad) if bad else "kernels ok")'
 
 # tack checks upstream through the forge API, not git, so it needs a token:
 # anonymous GitHub allows about 40 lookups an hour, then pins stay put. gh

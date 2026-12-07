@@ -116,6 +116,11 @@
     # view and feature-key are lists because git repeats the key per item.
     # `delta --tui --migrate-old-config` prints this translation itself.
     git.settings.delta = {
+      # Where the TUI finds difftastic, so the dependency is a store path here
+      # and not a `difft` that happens to be on PATH. The TUI runs it with
+      # `--display=json`; without it the `difftastic` feature does nothing.
+      difftastic-command = lib.getExe pkgs.difftastic;
+
       # The TUI owns the screen, so mouse reporting costs nothing that plain
       # less was keeping: the wheel scrolls, a click selects, a second folds.
       mouse-support = true;

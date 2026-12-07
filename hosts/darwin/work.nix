@@ -70,7 +70,6 @@ in
     bun
     clang
     deadnix
-    difftastic
     dust
     entr
     exiftool
@@ -159,6 +158,8 @@ in
       }
     ];
 
+    # omlx builds without its Metal kernels here; run `just omlx-kernels`
+    # after any version bump (the recipe explains why).
     brews = [
       "jundot/omlx/omlx"
       "mole"

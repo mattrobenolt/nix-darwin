@@ -165,6 +165,9 @@
               home-manager = {
                 useGlobalPkgs = true;
                 useUserPackages = true;
+                # Agent tools write their own config files into HM-managed
+                # paths; back up rather than fail activation.
+                backupFileExtension = "backup";
                 users.matt = import ./hosts/nixos/orbstack/home.nix;
                 extraSpecialArgs = { inherit inputs; };
               };
@@ -191,6 +194,10 @@
               home-manager = {
                 useGlobalPkgs = true;
                 useUserPackages = true;
+                # Without this, any file on the box that HM did not create
+                # aborts the whole activation (eg. a hand-edited
+                # ~/.config/gh/config.yml). Matches launchpad.
+                backupFileExtension = "backup";
                 users.matt = import ./hosts/nixos/nixos/home;
                 extraSpecialArgs = { inherit inputs; };
               };

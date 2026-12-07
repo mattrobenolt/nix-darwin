@@ -1,7 +1,8 @@
-{ pkgs, ... }:
+{ pkgs, lib, ... }:
 
 let
   nixSettings = import ../../../common/nix-settings.nix;
+  sshKeys = import ../../../common/ssh-keys.nix { inherit lib; };
 in
 {
   imports = [
@@ -42,12 +43,10 @@ in
       "wheel"
       "networkmanager"
     ];
-    openssh.authorizedKeys.keyFiles = [
-      (builtins.fetchurl {
-        url = "https://mattrobenolt.com/id_ed25519.pub";
-        sha256 = "sha256-seWKBEqvkd+YNtWUJjLkuR69SNDQ+3H1JayfbzTrB2M=";
-      })
-    ];
+    # RSA-4096 only. The published Ed25519 key is no longer in this list; it
+    # stays canonical for the other consumers (agenix, the EC2 keypair,
+    # mattrobenolt.com/id_ed25519.pub) but nothing on this box needs it.
+    openssh.authorizedKeys.keys = [ sshKeys.mattRsa4096WithComment ];
   };
 
   environment = {

@@ -1,5 +1,16 @@
-{ config, lib, ... }:
+{
+  config,
+  lib,
+  inputs,
+  pkgs,
+  ...
+}:
 
+let
+  # The Rex palette plugin ships with the leaf package, so the actions and the
+  # binary that runs them always come from one version.
+  leaf = inputs.mattware.packages.${pkgs.stdenv.hostPlatform.system}.leaf;
+in
 {
   # Rex (beta, superlogical.com) — the app embeds its own Rex server and
   # Ghostty's renderer. Keys and Lua are declarative via xdg.configFile
@@ -44,7 +55,25 @@
           return { cwd = cwd }
         end,
       }
+
+      -- leaf's Rex plugin: read a document in a pane, review diffs and pull
+      -- requests, read aloud, ask an agent about a selection.
+      --
+      -- `leaf rex install` would write plugins/leaf/init.lua and append a
+      -- marked block here instead. Home-manager owns both, and the managed
+      -- block is deliberately absent from this file: leaf rewrites a
+      -- `-- open: <what>` line inside that block every time a document
+      -- opens, which cannot work under a store symlink. Without the block,
+      -- leaf's own rewrite is a no-op and nothing fights activation. The
+      -- cost is that Rex reloads the palette when leaf changes, not when a
+      -- document opens.
+      dofile((os.getenv("HOME") or "") .. "/.config/rex/plugins/leaf/init.lua").setup({
+        bin = { "${leaf}/bin/leaf" },
+      })
     '';
+
+    # Shipped by the leaf package, so the palette and the binary match.
+    "rex/plugins/leaf/init.lua".source = "${leaf}/share/leaf/rex/init.lua";
 
     # rex.on only works under `rex do`, never in init.lua, so tab labels
     # need this kept running in a spare block: rex do labels.lua --all

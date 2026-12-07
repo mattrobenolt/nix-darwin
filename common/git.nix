@@ -11,8 +11,10 @@ in
     signing = {
       signByDefault = true;
       format = "ssh";
-      # Same key as the SSH identity; canonical source: common/ssh-keys.nix.
-      key = sshKeys.mattMain;
+      # RSA-4096, the key that also authenticates SSH. Pinned to the 1Password
+      # vault; canonical source: common/ssh-keys.nix. Ed25519 stays trusted in
+      # allowed_signers so existing commit signatures keep verifying.
+      key = sshKeys.mattRsa4096;
     };
 
     settings = {
@@ -121,5 +123,7 @@ in
   home.file.".ssh/allowed_signers".text = ''
     m@robenolt.com namespaces="git" ${sshKeys.mattMain}
     m@robenolt.com namespaces="git" ${sshKeys.launchpadMain}
+    m@robenolt.com namespaces="git" ${sshKeys.mattRsa4096}
+    m@robenolt.com namespaces="git" ${sshKeys.launchpadLegacy}
   '';
 }

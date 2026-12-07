@@ -77,17 +77,20 @@ if ! nixos-rebuild switch --flake .#launchpad --target-host "root@$ip" --build-h
 fi
 
 echo "==> relocating the token to matt"
-ssh "root@$ip" '
+# Root login is disabled by the config the switch above just applied, so the
+# remaining steps run as matt. On a fresh box matt only exists after that
+# switch, which is why the earlier steps stay on root.
+ssh "${sshopts[@]}" "matt@$ip" '
   set -euo pipefail
-  install -d -m 700 -o matt -g users /Users/matt/.config/op
-  install -m 600 -o matt -g users /root/.config/op/service-account-token /Users/matt/.config/op/service-account-token
-  shred -u /root/.config/op/service-account-token
+  sudo install -d -m 700 -o matt -g users /Users/matt/.config/op
+  sudo install -m 600 -o matt -g users /root/.config/op/service-account-token /Users/matt/.config/op/service-account-token
+  sudo shred -u /root/.config/op/service-account-token
 '
 
 # networking.hostName only applies at boot; set it live so a reborn box
 # stops wearing the EC2 DHCP hostname until its first reboot.
 echo "==> setting hostname"
-ssh "root@$ip" 'hostnamectl set-hostname launchpad'
+ssh "${sshopts[@]}" "matt@$ip" 'sudo hostnamectl set-hostname launchpad'
 
 echo "==> done."
 echo "Manual steps left (device-code approvals on the Mac):"

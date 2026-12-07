@@ -6,6 +6,7 @@
   # DE/WM; everything else comes from the shared config.
   imports = [
     ../../home.nix
+    ../../../../common/leaf.nix
     inputs.rex.homeManagerModules.default
   ];
 

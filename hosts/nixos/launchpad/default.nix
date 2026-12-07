@@ -9,10 +9,14 @@ let
   nixSettings = import ../../../common/nix-settings.nix;
   sshKeys = import ../../../common/ssh-keys.nix { inherit lib; };
 
-  # matt's daily key (canonical source: https://mattrobenolt.com/id_ed25519.pub).
-  # Also the EC2 keypair, so a fresh AMI birth injects this same key for
-  # root. There is no separate bootstrap key.
-  mattMainKey = sshKeys.mattMainWithComment;
+  # Login key: RSA-4096, generated in 1Password. See common/ssh-keys.nix.
+  mattRsaKey = sshKeys.mattRsa4096WithComment;
+
+  # The Ed25519 key is still in play, just not here: it is the EC2 keypair
+  # (infra/launchpad/terraform.tfvars), so a fresh AMI birth injects it for
+  # root at boot, and it is the agenix recipient in secrets/secrets.nix.
+  # Neither of those is controlled by this file, so root keeps accepting it
+  # even with the Nix-side list below on RSA only.
 
   # iotop-c is maintained, but its executable includes the -c suffix.
   iotop = pkgs.writeShellScriptBin "iotop" ''
@@ -176,9 +180,11 @@ in
     };
     # The box's user SSH keypair (git push + signing identity). Decrypted
     # straight into place; the pub half is not secret and ships as text.
-    launchpad-id-ed25519 = {
-      file = ../../../secrets/launchpad-id-ed25519.age;
-      path = "/Users/matt/.ssh/id_ed25519";
+    # RSA-4096: Ed25519 was fine here in practice, but keeping one identity
+    # tier across the fleet is worth more than the bytes.
+    launchpad-id-rsa4096 = {
+      file = ../../../secrets/launchpad-id-rsa4096.age;
+      path = "/Users/matt/.ssh/id_rsa";
       owner = "matt";
       group = "users";
       mode = "0600";
@@ -625,7 +631,7 @@ in
     # nixos-rebuild target + daily login. The AMI also injects the EC2
     # keypair (= the same key) for root at boot.
     root.openssh.authorizedKeys.keys = [
-      mattMainKey
+      mattRsaKey
     ];
 
     matt = {
@@ -644,7 +650,7 @@ in
       home = "/Users/matt";
       createHome = true;
       openssh.authorizedKeys.keys = [
-        mattMainKey
+        mattRsaKey
       ];
     };
   };
@@ -656,6 +662,13 @@ in
     settings = {
       PasswordAuthentication = false;
       KbdInteractiveAuthentication = false;
+      # Nothing logs in as root. remote-apply drives the box as matt with
+      # --elevate sudo (passwordless wheel), and the EC2 keypair that AWS
+      # drops into /root/.ssh/authorized_keys stops being usable. SSM stays
+      # as break-glass.
+      # mkForce because virtualisation/amazon-image.nix already defines this
+      # as "prohibit-password" at normal priority.
+      PermitRootLogin = lib.mkForce "no";
       # porthole's RemoteForward re-binds ~/.porthole.sock on every new
       # ssh session; unlink the stale socket instead of refusing.
       StreamLocalBindUnlink = true;

@@ -30,6 +30,7 @@ in
   # hosts/nixos/home.nix.
   imports = [
     ../home.nix
+    ../../../common/leaf.nix
     inputs.porthole.homeModules.porthole-remote
   ];
 
@@ -72,7 +73,7 @@ in
 
       # Public half of the box's keypair (the private half is an agenix secret,
       # see default.nix). Canonical source: common/ssh-keys.nix.
-      ".ssh/id_ed25519.pub".text = sshKeys.launchpadMainWithComment + "\n";
+      ".ssh/id_rsa.pub".text = sshKeys.launchpadMainWithComment + "\n";
     };
 
     sessionVariables = {
@@ -128,7 +129,7 @@ in
       signing = {
         # Private key path, not the pubkey: with no ssh agent on the box,
         # git/ssh-keygen signs with the file directly.
-        key = lib.mkForce "/Users/matt/.ssh/id_ed25519";
+        key = lib.mkForce "/Users/matt/.ssh/id_rsa";
         signByDefault = lib.mkForce true;
       };
     };

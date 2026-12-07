@@ -24,6 +24,12 @@ in
     matt
     launchpad
   ];
+  # RSA-4096 replacement for the above. Same recipients; only the encrypted
+  # content changed when the box's GitHub identity moved off Ed25519.
+  "launchpad-id-rsa4096.age".publicKeys = [
+    matt
+    launchpad
+  ];
   # Token for the rex-launchpad Cloudflare Tunnel (private access for Rex on
   # iOS). Held by launchpad only; the token is issued from the Zero Trust
   # dashboard and authenticates the outbound connector.
