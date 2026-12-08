@@ -15,6 +15,21 @@ recomposable = true
 [all_follow]
 nixpkgs = "nixpkgs"
 
+# z53 locks its own nix-darwin, which only feeds z53's checks: the modules
+# we import take `self` and nothing else. Pointing it at ours keeps one tree
+# in the lock instead of two, and stops a second nix-darwin drifting in if
+# z53 starts using its input.
+nix-darwin = "nix-darwin"
+
+# Build-time frameworks the pinned flakes use. None of these reach a system
+# closure; collapsing them only cuts duplicated fetches and mkFlake evals.
+# They get no top-level pin: `tack update` locks each one from the consumers
+# that declare it, and prunes the entry when nothing declares it again.
+# `tack dedup` lists what is still duplicated.
+flake-parts = "flake-parts"
+nixpkgs-lib = "nixpkgs-lib"
+treefmt-nix = "treefmt-nix"
+
 [inputs.nixpkgs]
 url = "github:NixOS/nixpkgs/nixos-unstable"
 group = "core"

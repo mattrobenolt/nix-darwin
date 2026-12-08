@@ -25,6 +25,14 @@
     "lastModified": 1795823210,
     "public": true
   },
+  "flake-parts": {
+    "type": "github",
+    "owner": "hercules-ci",
+    "repo": "flake-parts",
+    "rev": "63bf28d1422cb81de4e64a29cb4c7b92ca5d97fc",
+    "narHash": "sha256-Ljl9I/IJyDOIfWQtXod8f81JnDgc4HoveQrobekrtX4=",
+    "lastModified": 1796169493
+  },
   "gh-worktree": {
     "type": "github",
     "owner": "gh-extensions",
@@ -47,9 +55,9 @@
     "type": "github",
     "owner": "numtide",
     "repo": "llm-agents.nix",
-    "rev": "461dff56ddbc1b0bce660a80638014beabf05722",
-    "narHash": "sha256-QD2pliGxqkxR3tnsKUY8uxaz2tU99DJZ9oBnXbijzFw=",
-    "lastModified": 1796632994,
+    "rev": "c120f9ea8c9f451d7d7f4c046453e59a01b9d7a7",
+    "narHash": "sha256-x2hRuTniZ0uujeKRzDg4TPMDvwsAZZ+cOE2p5XF9Xqo=",
+    "lastModified": 1796689164,
     "public": true
   },
   "mattware": {
@@ -97,6 +105,14 @@
     "lastModified": 1796087880,
     "public": true
   },
+  "nixpkgs-lib": {
+    "type": "github",
+    "owner": "nix-community",
+    "repo": "nixpkgs.lib",
+    "rev": "052e13f3a0d2defdd6ac5024c21fc127d1da09ee",
+    "narHash": "sha256-2/n+aJ69nHqhMh3//zNOzohEu5bI29vtIhtXQ6Cns3M=",
+    "lastModified": 1795928076
+  },
   "nixvim": {
     "type": "github",
     "owner": "nix-community",
@@ -117,9 +133,9 @@
   },
   "rex": {
     "type": "tarball",
-    "url": "https://pkgs.superlogical.com/rex/nix/snapshot/1.0.2-snapshot.3053.tar.gz",
-    "narHash": "sha256-kSAYYEoodqpYC20B83PWqCk0/6pZ8o8jbilsSfo5z0k=",
-    "lastModified": 1796681062
+    "url": "https://pkgs.superlogical.com/rex/nix/snapshot/1.0.2-snapshot.3079.tar.gz",
+    "narHash": "sha256-jfQ4Say7KK2SkbCyQ/VDGrou279iLDjq3ltY8F0my1E=",
+    "lastModified": 1796685883
   },
   "tack": {
     "type": "github",
@@ -131,6 +147,14 @@
     "public": true,
     "tag": "v2.0.0",
     "version": "2.0.0"
+  },
+  "treefmt-nix": {
+    "type": "github",
+    "owner": "numtide",
+    "repo": "treefmt-nix",
+    "rev": "36bb2486e0426bb2b4bee60f62378aa45f8a74e2",
+    "narHash": "sha256-gd/ELBtxxNGVD6f4pGBsQw3E/Yd6u0qfbZHT2E7NGvQ=",
+    "lastModified": 1795894162
   },
   "usgc-machine-report": {
     "type": "github",
