@@ -70,13 +70,14 @@
     export ZIG_LOCAL_PKG_DIR="$HOME/.cache/zig-pkg"
   '';
 
-  # Rex reads this on every host that has a server. pi reports its own resume
-  # command with OSC 7577 (`pi --session <file>`); without a rule Rex holds the
-  # record and resumes nothing. Matches hosts/darwin/home/rex.nix.
+  # Rex reads this on every host that has a server. No resume.trust.pi
+  # override: Rex ships a pi rule that trusts `pi --session <uuid>` and keeps
+  # PI_CODING_AGENT_DIR. Pi 1.8 reports the session ID when its file sits in
+  # the default session directory, so an override that only matched a path
+  # under it rejected every report (`no_rule`). Matches
+  # hosts/darwin/home/rex.nix.
   xdg.configFile."rex/init.lua".text = ''
-    rex.set("resume.trust.pi", {
-      command = { "pi", "--session", rex.match.under("~/.pi/agent/sessions") },
-    })
+    -- Managed by home-manager (hosts/nixos/home.nix); see the comment there.
   '';
 
   programs = {

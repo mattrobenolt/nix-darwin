@@ -197,20 +197,11 @@ in
   };
 
   programs = {
-    direnv = {
-      enable = true;
-      nix-direnv.enable = true;
-      settings = {
-        global = {
-          bash_path = "${pkgs.bash}/bin/bash";
-          hide_env_diff = true;
-          strict_env = true;
-          warn_timeout = "1m";
-        };
-
-        whitelist.prefix = [ "/" ];
-      };
-    };
+    # direnv lives in home-manager (common/direnv.nix), which now points it at
+    # zirenv and loads flake-env's use_flake shim. Enabling the NixOS module too
+    # would install its own direnv, add a second hook through
+    # programs.zsh.interactiveShellInit, and pin DIRENV_CONFIG to /etc/direnv,
+    # where the nix-direnv direnvrc still sits.
     zsh.enable = true;
     nix-ld = {
       enable = true;

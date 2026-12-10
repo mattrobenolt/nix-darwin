@@ -12,14 +12,19 @@
   environment.systemPackages = with pkgs; [
     bat
     curl
-    direnv
     eza
     fastfetch
     fd
     git
     htop
     jq
-    nix-direnv
+    # Shadows /usr/bin/ssh: /run/current-system/sw/bin precedes /usr/bin in
+    # PATH, so this client wins for git, rsync, and anything else that looks
+    # ssh up by name. Auth still goes through the 1Password agent set in
+    # IdentityAgent, so the Apple-only UseKeychain directive in ~/.ssh/config
+    # is inert either way. Only absolute-path callers of /usr/bin/ssh keep
+    # Apple's 10.6p1 build.
+    openssh
     oxfmt
     pkg-config
     ripgrep

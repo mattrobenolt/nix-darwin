@@ -23,12 +23,12 @@ in
       -- Managed by home-manager (hosts/darwin/home/rex.nix).
       -- Ref: https://www.superlogical.com/rex/docs/reference/lua.md
 
-      -- Trust pi's own OSC 7577 reports. Without a rule Rex holds the record
-      -- ("no_rule") and resumes nothing. pi reports `pi --session <file>` with
-      -- the session path under the sessions directory.
-      rex.set("resume.trust.pi", {
-        command = { "pi", "--session", rex.match.under("~/.pi/agent/sessions") },
-      })
+      -- No resume.trust.pi override on purpose. Rex ships a pi rule that
+      -- trusts `pi --session <uuid>` and keeps PI_CODING_AGENT_DIR. Pi 1.8
+      -- reports the session ID when its file sits in the default session
+      -- directory and the absolute path otherwise, so an override that only
+      -- matched `rex.match.under("~/.pi/agent/sessions")` rejected every
+      -- report (`no_rule`), and an untrusted record is never saved to resume.
 
       -- Open the focused pane's working directory in Zed: the command palette
       -- entry for `zed {cwd}`. Unbound on purpose; bind it with
