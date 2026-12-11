@@ -108,13 +108,8 @@ tag = "v{version}"
 group = "tooling"
 
 # direnv replacement: same CLI, no fork on the prompt path, and an allow
-# store already compatible with direnv's.
+# store already compatible with direnv's. Ships the home-manager module that
+# common/direnv.nix imports.
 [inputs.zirenv]
 url = "github:mattrobenolt/zirenv"
-group = "tooling"
-
-# use_flake without the nix-direnv shell script. Ships the direnvrc shim that
-# replaces nix-direnv's.
-[inputs.flake-env]
-url = "github:mattrobenolt/flake-env"
 group = "tooling"

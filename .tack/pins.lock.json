@@ -1,7 +1,6 @@
 {
   "$declared": {
     "agenix": "github:ryantm/agenix",
-    "flake-env": "github:mattrobenolt/flake-env",
     "gh-worktree": "github:gh-extensions/gh-worktree",
     "home-manager": "github:nix-community/home-manager",
     "llm-agents": "github:numtide/llm-agents.nix",
@@ -25,15 +24,6 @@
     "rev": "60b6a60f2503f93d131b74c2f7f8600dc6ffbb28",
     "narHash": "sha256-yPlK2RCDORlzdflKxIudPZ1fspEGTvHxrdUl54R1mOk=",
     "lastModified": 1795823210,
-    "public": true
-  },
-  "flake-env": {
-    "type": "github",
-    "owner": "mattrobenolt",
-    "repo": "flake-env",
-    "rev": "08310ba3f761366d586259c16eb50956c18745fe",
-    "narHash": "sha256-QdPv4L6LVGP4Tisc1HaKRWGBFV35/J0l4cp8i3rfCcE=",
-    "lastModified": 1796836274,
     "public": true
   },
   "flake-parts": {
@@ -144,9 +134,9 @@
   },
   "rex": {
     "type": "tarball",
-    "url": "https://pkgs.superlogical.com/rex/nix/snapshot/1.0.2-snapshot.3117.tar.gz",
-    "narHash": "sha256-Wny5ZOjN7vxZ7WN9esP6kwKgQ1Q8/6NVwAueVVrlixE=",
-    "lastModified": 1796879446
+    "url": "https://pkgs.superlogical.com/rex/nix/snapshot/1.0.2-snapshot.3130.tar.gz",
+    "narHash": "sha256-gzp8mP06GM/69bO9Jd+Bl4pXJSsyGDBOfic0Ej6lr1E=",
+    "lastModified": 1796936737
   },
   "tack": {
     "type": "github",
@@ -189,9 +179,9 @@
     "type": "github",
     "owner": "mattrobenolt",
     "repo": "zirenv",
-    "rev": "3e23126df200ef4d2ff1530a25605697958f3e4d",
-    "narHash": "sha256-uPxH14OouO2vqTQq+iOyPkgnpF+B8XJ8HxpOOdHIq7Y=",
-    "lastModified": 1796880051,
+    "rev": "932b9b31f7086c94cde523628f4666deba01ddfd",
+    "narHash": "sha256-JujXqsyRRhJgi03FBHkwM/8Mn7loY17oaNS6ZE9ksKU=",
+    "lastModified": 1796927973,
     "public": true
   }
 }
