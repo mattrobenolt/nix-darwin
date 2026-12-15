@@ -90,7 +90,7 @@ mattware = "mattware"
 # git, gum and jq on its PATH, which is exactly what programs.gh.extensions
 # wants.
 [inputs.gh-worktree]
-url = "github:gh-extensions/gh-worktree"
+url = "github:mattrobenolt/gh-worktree"
 group = "core"
 
 # Rex Linux server (preview channel). The package repository is public. The
@@ -112,4 +112,10 @@ group = "tooling"
 # common/direnv.nix imports.
 [inputs.zirenv]
 url = "github:mattrobenolt/zirenv"
+group = "tooling"
+
+# Shared Cargo build cache. Not in nixpkgs yet (PR open); the flake keeps its
+# Cargo wrapper in libexec/mbx so installing the package does not shadow cargo.
+[inputs.mbx]
+url = "github:jdx/mr-boxington"
 group = "tooling"
