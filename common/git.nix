@@ -62,6 +62,18 @@ in
         default = "current";
       };
 
+      gc = {
+        # git's default grace for dropping a dead worktree registration is
+        # 3 months, which lets abandoned agent worktrees linger most of a
+        # year. The grace only protects worktrees on storage that is
+        # temporarily unmounted, and every worktree here is on local disk,
+        # so one day is ample. Both `git gc` and the worktree-prune
+        # maintenance task honor this; `git maintenance run --auto` (spawned
+        # by fetch, commit, and friends) runs that task when it finds one
+        # registration this old or older.
+        worktreePruneExpire = "1.day.ago";
+      };
+
       init = {
         defaultBranch = "main";
       };
