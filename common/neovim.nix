@@ -154,6 +154,50 @@
       })
       vim.lsp.enable('zls')
 
+      -- ziglint publishes its own diagnostics and fixes beside zls. It does
+      -- not format, complete, or navigate, so both servers run for Zig.
+      -- Enable only when the binary is on PATH: it needs `zig env` to find
+      -- the standard library, so outside a Zig devShell there is nothing to
+      -- start, and enabling it anyway logs a spawn failure on every Zig
+      -- buffer. The block below handles formatting; do not enable zls's
+      -- organizeImports, it disagrees with Z039.
+      if vim.fn.executable('ziglint') == 1 then
+        vim.lsp.config('ziglint', {
+          cmd = { 'ziglint', 'lsp' },
+          filetypes = { 'zig' },
+          root_markers = { '.ziglint.zon', 'build.zig.zon', '.git' },
+        })
+        vim.lsp.enable('ziglint')
+
+        -- Save formatting is ziglint fmt: Z039 sorts imports, then the
+        -- project's zig fmt lays out the file, so the two agree. Run it as a
+        -- stdin filter and only replace the buffer when the bytes came back
+        -- clean, so a failed run never touches the buffer.
+        vim.api.nvim_create_autocmd('BufWritePre', {
+          pattern = '*.zig',
+          callback = function(args)
+            if #vim.lsp.get_clients({ bufnr = args.buf, name = 'ziglint' }) == 0 then
+              return
+            end
+            local lines = vim.api.nvim_buf_get_lines(args.buf, 0, -1, false)
+            local ok, res = pcall(function()
+              return vim.system(
+                { 'ziglint', 'fmt', '--stdin' },
+                { stdin = table.concat(lines, '\n') .. '\n', text = true }
+              ):wait()
+            end)
+            if not ok or res.code ~= 0 or res.stdout == "" then
+              return
+            end
+            local out = vim.split((res.stdout:gsub("\n$", "")), '\n', { plain = true })
+            if vim.deep_equal(out, lines) then
+              return
+            end
+            vim.api.nvim_buf_set_lines(args.buf, 0, -1, false, out)
+          end,
+        })
+      end
+
       vim.lsp.config('rust_analyzer', {
         cmd = { 'rust-analyzer' },
         filetypes = { 'rust' },
