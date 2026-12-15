@@ -16,8 +16,8 @@ let
   );
   # RSA-4096 daily key, generated 2026-12, private half in 1Password. It is
   # additive to mattMain rather than a replacement: the tooling that pins the
-  # Ed25519 key (the published URL, the EC2 keypair, the agenix recipient)
-  # all stay on it. This literal is the source of truth because there is no
+  # Ed25519 key (the published URL, the EC2 keypair) all stay on it. This
+  # literal is the source of truth because there is no
   # published RSA counterpart to the id_ed25519.pub URL yet.
   #
   # Why it exists: the NSA advisory excludes 256-bit ECC (Ed25519 included)

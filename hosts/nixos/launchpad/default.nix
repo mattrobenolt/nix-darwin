@@ -14,9 +14,8 @@ let
 
   # The Ed25519 key is still in play, just not here: it is the EC2 keypair
   # (infra/launchpad/terraform.tfvars), so a fresh AMI birth injects it for
-  # root at boot, and it is the agenix recipient in secrets/secrets.nix.
-  # Neither of those is controlled by this file, so root keeps accepting it
-  # even with the Nix-side list below on RSA only.
+  # root at boot. That is not controlled by this file, so root keeps
+  # accepting it even with the Nix-side list below on RSA only.
 
   # iotop-c is maintained, but its executable includes the -c suffix.
   iotop = pkgs.writeShellScriptBin "iotop" ''
@@ -164,6 +163,13 @@ in
       };
     };
   };
+
+  # The agenix identity. Setting this replaces the module default, which
+  # is the SSH host keys; age 1.4 dropped SSH recipients, so those cannot
+  # decrypt anything anyway. An older generation keeps its own embedded
+  # list, so booting back into one still works. scripts/launchpad-bootstrap
+  # installs this file from the launchpad vault on rebirth.
+  age.identityPaths = [ "/etc/age/pq-identity.txt" ];
 
   age.secrets = {
     syncthing-key = {
@@ -675,7 +681,9 @@ in
     };
     # ed25519 only. The key is pinned (private half lives in the launchpad
     # 1Password vault, installed by scripts/launchpad-bootstrap on rebirth),
-    # which also makes it the agenix identity. Same fingerprint forever.
+    # so the SSH fingerprint survives a rebirth. It is no longer the agenix
+    # identity: age 1.4 dropped SSH recipients, so decryption uses the PQ
+    # identity installed beside it.
     hostKeys = [
       {
         path = "/etc/ssh/ssh_host_ed25519_key";

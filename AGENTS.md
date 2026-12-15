@@ -103,10 +103,10 @@ Inputs do not live in `flake.nix`. `.tack/pins.toml` declares them and `.tack/pi
 
 ### Secrets (agenix)
 
-- Edit a secret with `just secret <name>`, which runs agenix from `secrets/` and stages the result. A raw invocation must also run from `secrets/`: agenix looks for `secrets.nix` in the current directory or a parent, and it looks the file argument up verbatim, so `agenix -e secrets/<name>.age` from the repo root never resolves. The private key must be present locally.
-- After you add a secret or change recipients, rekey with `cd secrets && agenix -r` and commit the updated `.age` files. A new `.age` file must be tracked by git: the flake is a git flake, so an untracked secret fails evaluation.
+- Edit a secret with `just secret <name>`, which runs agenix from `secrets/` and stages the result. A raw invocation must also run from `secrets/`: agenix looks for `secrets.nix` in the current directory or a parent, and it looks the file argument up verbatim, so `agenix -e secrets/<name>.age` from the repo root never resolves. A raw invocation must also pass `-i ~/.config/age/matt-pq.txt`: agenix auto-discovers only `~/.ssh/id_rsa` and `~/.ssh/id_ed25519`, and those cannot decrypt a post-quantum recipient. The private key must be present locally.
+- After you add a secret or change recipients, rekey with `cd secrets && agenix -r -i ~/.config/age/matt-pq.txt` and commit the updated `.age` files. A new `.age` file must be tracked by git: the flake is a git flake, so an untracked secret fails evaluation.
 - Never commit plaintext secret material.
-- Recipients: matt's daily key plus the launchpad host key. The launchpad key is pinned on purpose, because rebirths restore it. Do not rotate it casually, because everything rekeys.
+- Recipients are post-quantum age keys (`age1pq1…`, mlkem768x25519). age 1.4 dropped SSH recipients, so no SSH key can be one. The Mac identity is the "agenix PQ identity Mac" item in 1Password, working copy `~/.config/age/matt-pq.txt`. The launchpad identity is the "agenix PQ identity" item in the `launchpad` vault, installed to `/etc/age/pq-identity.txt` by `scripts/launchpad-bootstrap`. It is pinned on purpose, because rebirths restore it. Do not rotate it casually, because everything rekeys.
 
 ### Determinate Nix
 

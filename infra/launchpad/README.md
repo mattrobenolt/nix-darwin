@@ -163,21 +163,28 @@ delete the old one in 1Password. No other state depends on it.
 ## Secrets: agenix (box-consumed)
 
 Secrets the box's NixOS config consumes live encrypted in `secrets/`.
-Recipients (`secrets/secrets.nix`): matt's daily key (editing on the Mac)
-and launchpad's SSH host key (decryption at activation, `/run/agenix/`).
+Recipients (`secrets/secrets.nix`) are post-quantum age keys, because age
+1.4 dropped SSH recipients. There is one per editor: matt's Mac identity
+(editing on the Mac) and the box's identity at `/etc/age/pq-identity.txt`
+(decryption at activation, `/run/agenix/`).
 
 Add or edit a secret from the devShell on the Mac:
 
 ```
-agenix -e secrets/<name>.age        # editor flow; rules from secrets.nix
-agenix -r                           # rekey everything after recipient changes
+just secret <name>                  # editor flow; stages the result
+
+# raw equivalents, from secrets/
+agenix -e <name>.age -i ~/.config/age/matt-pq.txt
+agenix -r -i ~/.config/age/matt-pq.txt   # rekey after recipient changes
 ```
 
 Then reference in the box config: `age.secrets.<name>.file =
 ../../secrets/<name>.age` and use `config.age.secrets.<name>.path`.
 
-The host key is pinned: its private half is a `launchpad` vault item, so
-the agenix recipient (and the box's SSH fingerprint) survives rebirths.
+Both identities are pinned `launchpad` vault items, so the box's SSH
+fingerprint and its agenix recipient survive rebirths:
+`op://launchpad/launchpad SSH host key/private key` and
+`op://launchpad/agenix PQ identity/notesPlain`.
 
 ## Day-2 auth: AWS SSO on the box
 
@@ -243,9 +250,10 @@ the mesh, or seeded from the `launchpad` 1Password vault. Tested live
    pbpaste | ./scripts/launchpad-bootstrap
    ```
 
-   The script: plants the token, installs the pinned SSH host key, runs
-   the full first remote-apply (prints build progress), and moves the
-   token into matt's home. The first build takes ~15 minutes.
+   The script: plants the token, installs the pinned SSH host key and the
+   agenix PQ identity, runs the full first remote-apply (prints build
+   progress), and moves the token into matt's home. The first build takes
+   ~15 minutes.
 
 3. Two approvals stay manual, on purpose — the box holding no standing
    AWS power is the design, not a gap:

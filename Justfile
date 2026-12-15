@@ -162,9 +162,14 @@ secret name:
     # agenix finds the rules file by looking for secrets.nix in the current
     # directory or a parent, and it looks the file argument up verbatim. Run
     # from secrets/ so `cloudflared-rex.age` matches the key in secrets.nix.
+    #
+    # -i is required: agenix only auto-discovers ~/.ssh/id_rsa and
+    # ~/.ssh/id_ed25519, and the recipients are post-quantum age keys now.
+    # The identity is the "agenix PQ identity Mac" item in 1Password.
     set -euo pipefail
     cd secrets
-    agenix -e "{{ name }}.age"
+    agenix -e "{{ name }}.age" -i "$HOME/.config/age/matt-pq.txt"
+
     if [ -f "{{ name }}.age" ]; then
       git add "{{ name }}.age"
       echo "staged secrets/{{ name }}.age"

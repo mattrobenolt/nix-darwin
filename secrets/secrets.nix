@@ -1,14 +1,20 @@
 # agenix rules: each secret's recipient public keys. Any recipient's private
 # key can decrypt. `agenix -r` (rekey) re-reads this file.
 #
-# matt     = matt's daily key (canonical: https://mattrobenolt.com/id_ed25519.pub,
-#            mirrored in common/ssh-keys.nix). Used for editing on the Mac.
-# launchpad = the box's SSH host key. PINNED — the private half lives in the
-#            launchpad 1Password vault; rebirths restore it, so this recipient
-#            is stable forever. Do not rotate casually: everything rekeys.
+# age 1.4 retired SSH recipients: ssh-ed25519 and ssh-rsa keys can no longer
+# encrypt, so every recipient is a post-quantum age key (mlkem768x25519, the
+# "age1pq1" prefix). The private halves live in 1Password:
+#
+# matt      = "agenix PQ identity Mac" in the Private vault. The working copy
+#             is ~/.config/age/matt-pq.txt, which `just secret` passes to
+#             agenix because the CLI only auto-discovers ~/.ssh keys.
+# launchpad = "agenix PQ identity" in the launchpad vault, installed to
+#             /etc/age/pq-identity.txt by scripts/launchpad-bootstrap. Rebirths
+#             restore it, so this recipient is stable. Do not rotate casually:
+#             everything rekeys.
 let
-  matt = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINTuvuCDtmFBcTEkfOyx1NlUJZPcCJ76cChOt8ACBGKG";
-  launchpad = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKfBeK7JzwDd6pFd07dXnzNXIqyBaiNg4t9Fu4wf5x1b";
+  matt = "age1pq1fgf6ecdfjvxc8vggnyk05wgshpquzqfpntjfhrzwkza8kssld09t8dk42s6twk8u9yeknnr7e3eqet9std3xc3qyqf0ua2uac85ehwnx0j39enckfw3wd79aad6cl7ssxc27g996sj76j4ce0lwp2s3upkreg4ykx8qasku238wver36wkj7gjn7q58nguc8hlc5uqpx9dkuxa2te9xmsfkxsjn89k842yyq4wlr25y9dv4s7m3klefhf0yywmqddsaxryzytgqpjmzkr82szce8lgf47swxnuqjuzj3wnhkxx6u7ax2e5mqrcwvedsrrd0uhnhlszlmxjdzz4n5mnz6w9wcvesq3spk6a938fnu572cwkun8jrkjnz4l4v7y2jmhnzxwur5txw45pv99d7taz2r8rrezplj2ytw5jste9zney4xfznkf876t8q2hfp02uae60jcvt3szn43cg9vgrz93ezv7v34ekefepz0wwertsyhj6tu76fvnue85p8s5xvdpz5csqepqwfna35k20vasum8jzyns4u2lk6glq94natkt0y5mrq3wdrftp36gzrssqs7v3zd8w3v465ed2gzy279duttrgjxfx57j7mq2e6vhdd2vslkvn97pz8jagy06xn6574hcn8uqughjgn37per37q3fwmx8r7uq5773s5uhqcfmusfjxdxwjpz59qh9fvv8et4n7ntwyjm3ney4258xdm0r6jh3zcf6aqp8cu4kflcjpek89dpxkuv84cejuk2dq87v7jhjf98r8rjz9qznq2urp2zdsf555fj6ty4a72gfnmztpfwlq7warp7awfu7h73t4vfq73z8sz8zh9kpd5egpgtqw58g2dw79c4qvdhvep6d3vvj4f9yksav5ytafcdeyexzwhunytrje64knpzycvsxrcv2hazpex6sfdqlx70trzr2vsgeeuvhdvtc70ekkyx0ds7ecjexf0yzjh9cmv5cfypwl9j9mdypd7tc4vr92p2wnqm0qtpyp4kpg75v42tw7fkq97c8g4azts35zgxgvfuz0378d6gp22phvdmk8w4yhcq2udn7fectw65yw5hpja94rzeg6fkwxhujptnd9cpq9m6wdl3sc9rdxs6hsfq284vxulzrm6c27ktkfyrh2uzsa38caqfdjgfz9lkngdvm9ta6ta5nzxy33k9h0z2cwrpk3uf0ffqded9dpqa9qmdmwyajtph0jypkdvjjj4uknsggayf8642lhv47pjfxdj3zufsavr78qzmd6d9e5sej5t4sq4s9trssxxq75jtv74uw76383z2tfhcwap6kjsu3dzht34qw5mynd3ycquxf0j557h384m7fd2ex4y6fys6wkvtx8jencmqjzgjj2umfees47ncrj942wf0nzk3e2pamkuwtnm384ns0lqxc0u354xaruv0w823cwe9nvp4ccr766y4papfmm3e8mpzwufl2g3eyyc3ecftmyttyyrcq5qetn5hxyfv0cuusntsjmyn8dcyjklwq3fnpenq8sqg8vxywad64rx2kda57em6c7duv7hctnx3j8rv93yk6zmv3w7r65mgwv3fzkntuzduew4hrtd606uezap7dxfnc3dzedeejz4zln4cfjdrngrwgya2t3e7cfr8q95e5smtxkk2a9uzne9grkutsqcn9etye9y5lsfmq3enkpgsz5wv4jljxrf3x99f2jqydg2g2su2tp92j843qmqyacclchntqpxcvxrwgdkjdqzc5lyu5a3jrttfnkn44fuh8ww6gs3g0gxz8qc9dzs5e0s5wy99jggnndpuems9yaka85ada7lr2wtxnxw0ltfvu6xufkuwal05khe4zhg3fnmyn8cudy84jsh8n8t6q95yfzwd70myj3tjjumrys9ews86dtel";
+  launchpad = "age1pq18zqnpaq2evqxyfs3t9znm2ckf8qsv93szxyasc8tuvgv9kctr29z4zcmcjcu2366632e6sgwdyahrks6dyynvwg2q7sfa5tcntx2ax4kp6ld5xh0srz4v9v5trark925kkesvljgwuyv8ukgswy8pfnrdqhl93wxfsc2kkezepgjhk7cn366zyprvycvg9prllu89nfnn2aynv7vtwxpk698wzktxtv6d7ftpnyl544dn25cckjrvu0tny9xjjvqx5pwhvxwlfg36ty3hdqth0706786vftgufyt0zcmfhgtrg0d2va2ys687kqutuhe322lv2pxrq5rekqf9v33wpqk4pu30vkv257cmcterhpz7f0n2w7qqz0fws3fa9sg0q44zwuqvft35yg2c23udxwd0gf9wdgvk62av4xnqxemw4spqyc8nh6kcwjuqqxwqgzu7hxq93g6a8gc80n3vwczvvxfcawdsnvqcqevveshkklactywcarwxsd3nupff6rnjhwhdqmg30qndyd3v8devq9l398t83l0h9naa753thdewmj4sudhs3cqvwq3pz6xgnpcryf3pr3fwjxg7jyuw6gxhk6cf6cg5pjgzdn5xe4rv8e8nc32rmrpvscwqzw7t3sfzg3ypsw2c309wkg6n9lzy2dryhdtwlkpcdfu2ens98ygs7cj329nvjx9kn8vx8qt9dw3tw2twkup7kj9v2y9v0meq4h2ep5c0ecv0uc4395h98v4qp8ld2mzjxdh0lk63nt54jj8ngpnkpshrj5pf6ycdj2fx82tkq9gny98kwtnsycfwhaccu4ch2fc83zddmsuhl6utnn8t36cqxtltg5gy4236g66tqun09uy92j2x6r2edur9p2kk9al986tmwmdws7w82vh0w9kx3ny4wrlyjgshaxql4cg35f9fj2md9yxy7jwcd9rj82zlzh53jhm0y6uyv055xy3k22r0njhcfqgh8q83q5tlmxxx77gp6rjhgg4qycvw4upkemt7ujef749cuuugjpjt353mtygxrk2r779pz9xrn9u7ygswszze93kxfwhd39xtyrvas35m625qtr9u8sfqm2qgcm0jdehqe2zeh32ufruge7mfjgjh2r244tmgnkya9cuf2k8dj528d6t6hzqj9u2daw50873q4thqy4hmugsxlfejw39yvjzgd6nljgxr9p3r5uv32tv24htwkwrcea95g7qq5dtql7pcx3mx478zxdhj7p4n7p8zvl6tsl8q6ym8fd7qwernrm8y54rn3mv2gjd246dgjjcfew9a669sk2u4g37w2s7k8qjw9dv6ekhncwehgh8ulqnpg36w2cjhrvx58ctp0cgpqpylzrmjzms64jue7ucgltrq479vq7f8naer4uupxcucutzw0zeur9x2sf3av4kq6jdy3sq4geze6j79w3xss48zel0n20k0rrc2vanwyexzdwcwrr0nfxysuwe06twcfwff7pn0fqcznraezttpf3pc72sqfkj3qjdd8czuk4jk3e94dxx8v3r806vjxmhp3n05vzvwgr5gq7thktxhv9kk9f37xgkkpfngu0mctkwwrq6yql8gxsylymf5u2ejz6u2dwqyxlj6gqrusvqntlff5g55sqyt278usnlcjjksdqrn4fs5jrzkagqd7cy4d4n2rvsh7h7cxj8ww89cdcx52ckx4yqgqqhzujgv3xku3j03xdkvdkn4upzgpqzv76pfrqvcrwzer8pd96vpnc2v7phm9y4ktqh2g72evvm8d7v29a2ddedtt5mppkrgwf7whx2kkusp9770cqauyudk26rr3vpsvygmzts9ldmxj20rzzswvzpc8lvr6tvynaccf7n2zc733hd5zf9yzdrpd7n5r4mfxsqfj70zedkk4lkv53d892s";
 in
 {
   "syncthing-key.pem.age".publicKeys = [
@@ -20,12 +26,6 @@ in
     launchpad
   ];
   # The box's own user keypair (git/ssh identity on GitHub).
-  "launchpad-id-ed25519.age".publicKeys = [
-    matt
-    launchpad
-  ];
-  # RSA-4096 replacement for the above. Same recipients; only the encrypted
-  # content changed when the box's GitHub identity moved off Ed25519.
   "launchpad-id-rsa4096.age".publicKeys = [
     matt
     launchpad

@@ -9,8 +9,8 @@
 # What it does, in order:
 #   1. plants the token on the fresh box (as root — the matt user does not
 #      exist until the first remote-apply)
-#   2. installs the pinned SSH host key from the vault (agenix identity;
-#      also keeps the box's fingerprint stable)
+#   2. installs the pinned SSH host key from the vault (keeps the box's
+#      fingerprint stable) and the pinned agenix post-quantum identity
 #   3. runs the full remote-apply (builds on the box; first run is ~15min
 #      and prints progress as it goes)
 #   4. relocates the token into matt's home for op-as-matt
@@ -56,7 +56,8 @@ op_read() {
 # The SSH Key item's "private key" field is the raw OpenSSH PEM (not
 # base64 — verified).
 key="$(mktemp)"
-trap 'rm -f "$key"' EXIT
+pq="$(mktemp)"
+trap 'rm -f "$key" "$pq"' EXIT
 op_read "op://launchpad/launchpad SSH host key/private key" > "$key"
 
 install -m 600 -o root -g root "$key" /etc/ssh/ssh_host_ed25519_key
@@ -64,6 +65,15 @@ ssh-keygen -y -f /etc/ssh/ssh_host_ed25519_key > /etc/ssh/ssh_host_ed25519_key.p
 chmod 644 /etc/ssh/ssh_host_ed25519_key.pub
 systemctl restart sshd
 echo "host key installed; sshd restarted"
+
+# The agenix identity. age 1.4 dropped SSH recipients, so the host key can
+# no longer decrypt: this post-quantum key is the only recipient in
+# secrets/secrets.nix. It must land before the first switch below, which is
+# what activation decrypts the secrets with.
+op_read "op://launchpad/agenix PQ identity/notesPlain" > "$pq"
+install -d -m 700 -o root -g root /etc/age
+install -m 600 -o root -g root "$pq" /etc/age/pq-identity.txt
+echo "agenix PQ identity installed"
 REMOTE
 
 echo "==> remote-apply (first build on the box; this takes a while)"
