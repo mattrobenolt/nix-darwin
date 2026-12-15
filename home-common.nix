@@ -24,6 +24,7 @@
     ./common/zoxide.nix
     ./common/qmd.nix
     ./common/npm.nix
+    ./common/opentofu.nix
     ./common/rtk.nix
   ];
 
