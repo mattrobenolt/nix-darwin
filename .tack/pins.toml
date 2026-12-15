@@ -113,9 +113,3 @@ group = "tooling"
 [inputs.zirenv]
 url = "github:mattrobenolt/zirenv"
 group = "tooling"
-
-# Shared Cargo build cache. Not in nixpkgs yet (PR open); the flake keeps its
-# Cargo wrapper in libexec/mbx so installing the package does not shadow cargo.
-[inputs.mbx]
-url = "github:jdx/mr-boxington"
-group = "tooling"

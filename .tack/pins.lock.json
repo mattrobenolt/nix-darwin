@@ -5,7 +5,6 @@
     "home-manager": "github:nix-community/home-manager",
     "llm-agents": "github:numtide/llm-agents.nix",
     "mattware": "github:mattrobenolt/nixpkgs",
-    "mbx": "github:jdx/mr-boxington",
     "neovim-nightly-overlay": "github:nix-community/neovim-nightly-overlay",
     "nix-darwin": "github:nix-darwin/nix-darwin/master",
     "nix-index-database": "github:nix-community/nix-index-database",
@@ -69,15 +68,6 @@
     "rev": "2d76af1ce40331d261745951385c0d67d9935c2a",
     "narHash": "sha256-L2p9i6zcRJplfV7a13NeqQB5A/L7RkvFUt/sMRcCtdg=",
     "lastModified": 1797307509,
-    "public": true
-  },
-  "mbx": {
-    "type": "github",
-    "owner": "jdx",
-    "repo": "mr-boxington",
-    "rev": "e591fc2e97685443d0d24d58ea29f0174add2b06",
-    "narHash": "sha256-bFSxVRp6TRsnCJdGbodjlT2CYeLLAMLtPJ1d1b6pQeo=",
-    "lastModified": 1797368247,
     "public": true
   },
   "neovim-nightly-overlay": {

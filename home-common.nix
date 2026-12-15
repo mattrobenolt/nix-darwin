@@ -23,7 +23,6 @@
     ./common/zellij.nix
     ./common/zoxide.nix
     ./common/qmd.nix
-    ./common/mbx.nix
     ./common/npm.nix
     ./common/zig.nix
     ./common/terraform.nix
