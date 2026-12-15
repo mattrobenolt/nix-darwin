@@ -24,7 +24,8 @@
     ./common/zoxide.nix
     ./common/qmd.nix
     ./common/npm.nix
-    ./common/opentofu.nix
+    ./common/terraform.nix
+    ./common/terragrunt.nix
     ./common/rtk.nix
   ];
 
