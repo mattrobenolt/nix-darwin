@@ -24,6 +24,7 @@
     ./common/zoxide.nix
     ./common/qmd.nix
     ./common/npm.nix
+    ./common/zig.nix
     ./common/terraform.nix
     ./common/terragrunt.nix
     ./common/rtk.nix

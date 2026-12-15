@@ -60,16 +60,6 @@
     ];
   };
 
-  # Zig keeps a per-project local cache (`.zig-cache`) plus a global one. Point
-  # the local cache at the global root so every project shares one store, and a
-  # single `rm -rf ~/.cache/zig` clears the whole pile. The cost is that a
-  # poisoned build can no longer be fixed per project. The package store is a
-  # sibling, not a child, so clearing caches never forces a re-download.
-  home.sessionVariablesExtra = ''
-    export ZIG_LOCAL_CACHE_DIR="$HOME/.cache/zig"
-    export ZIG_LOCAL_PKG_DIR="$HOME/.cache/zig-pkg"
-  '';
-
   # Rex reads this on every host that has a server. No resume.trust.pi
   # override: Rex ships a pi rule that trusts `pi --session <uuid>` and keeps
   # PI_CODING_AGENT_DIR. Pi 1.8 reports the session ID when its file sits in
@@ -78,6 +68,22 @@
   # hosts/darwin/home/rex.nix.
   xdg.configFile."rex/init.lua".text = ''
     -- Managed by home-manager (hosts/nixos/home.nix); see the comment there.
+  '';
+
+  # The Zed remote server runs with the settings on this host, not the
+  # client's. The Mac's session.trust_all_worktrees never crosses the wire,
+  # so every SSH project here opened in Restricted Mode. The Mac also stops
+  # persisting trust while that setting is on, so "Trust and Continue" never
+  # reached this host again: the modal came back on every connect.
+  #
+  # Owned by home-manager, so anything Zed writes here is lost on rebuild.
+  # This host runs the headless server only.
+  xdg.configFile."zed/settings.json".text = ''
+    {
+      "session": {
+        "trust_all_worktrees": true
+      }
+    }
   '';
 
   programs = {
