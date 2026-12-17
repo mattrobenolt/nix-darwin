@@ -156,6 +156,10 @@ in
         name = "abue-ammar/tinycast";
         trusted = true;
       }
+      {
+        name = "steipete/tap";
+        trusted = true;
+      }
     ];
 
     # omlx builds without its Metal kernels here; run `just omlx-kernels`
@@ -163,6 +167,7 @@ in
     brews = [
       "jundot/omlx/omlx"
       "mole"
+      "steipete/tap/imsg"
       "tracy"
     ];
 
@@ -386,6 +391,19 @@ in
       # alive the way the Homebrew service did.
       tailscaled.serviceConfig.KeepAlive = true;
 
+      # Raise the Metal wired-memory ceiling to 58.9GB (oMLX's static limit on
+      # this 64GB machine). The sysctl resets on every reboot, so a one-shot
+      # daemon reapplies it at boot. 0 is the macOS default.
+      iogpu-wired-limit.serviceConfig = {
+        Label = "org.nixos.iogpu-wired-limit";
+        ProgramArguments = [
+          "/usr/sbin/sysctl"
+          "-w"
+          "iogpu.wired_limit_mb=60293"
+        ];
+        RunAtLoad = true;
+      };
+
       # Keep DNS on 127.0.0.1 when DHCP or Tailscale changes network settings.
       # z53 already forwards ts.net. queries to Tailscale.
       enforce-dns = {
@@ -522,6 +540,9 @@ in
   system.activationScripts.postActivation.text = ''
     echo "Restarting nix daemon..."
     /bin/launchctl kickstart -k system/systems.determinate.nix-daemon 2>/dev/null || true
+
+    echo "Raising Metal wired-memory limit..."
+    /usr/sbin/sysctl -w iogpu.wired_limit_mb=60293 >/dev/null 2>&1 || true
 
     echo "Clearing icon cache..."
     /usr/bin/find /private/var/folders/ -name com.apple.dock.iconcache -exec rm -f {} \; 2>/dev/null || true
