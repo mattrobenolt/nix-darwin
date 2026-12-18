@@ -74,6 +74,8 @@ in
     tmp.cleanOnBoot = true;
     kernelPackages = pkgs.linuxPackages_latest;
     kernel.sysctl."kernel.task_delayacct" = 1;
+    # Let unprivileged profilers sample user processes on the box.
+    kernel.sysctl."kernel.perf_event_paranoid" = 1;
     # Match the GC posture below: only current + previous is kept, so
     # there's no point offering 5 boot entries that point to collected
     # store paths.

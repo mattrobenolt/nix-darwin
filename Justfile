@@ -135,11 +135,19 @@ omlx-kernels:
     #!/usr/bin/env bash
     set -euo pipefail
     export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
-    brew reinstall jundot/omlx/omlx --with-custom-kernel
+    # The devshell puts nix's xcrun shim ahead of /usr/bin/xcrun and exports the
+    # nix apple-sdk as SDKROOT. Both break the formula's `xcrun metal` check even
+    # with the Metal Toolchain installed.
+    unset SDKROOT
+    export PATH="/opt/homebrew/bin:/opt/homebrew/sbin:/usr/bin:/bin:/usr/sbin:/sbin"
+    # Homebrew's relocation pass fails on llguidance's wheel .so (no headerpad)
+    # and makes brew exit 1 after a successful install. The kernel check below
+    # is the real gate.
+    brew reinstall jundot/omlx/omlx --with-custom-kernel || true
     # Qwen4's tokenizer ships as remote code and imports xgrammar, so the load
     # fails without it even though inference never touches it.
     /opt/homebrew/opt/omlx/libexec/bin/pip install --quiet xgrammar
-    /opt/homebrew/opt/omlx/libexec/bin/python -c 'from omlx.custom_kernels import native_kernel_status as status; bad = [k for k, v in status().items() if not v["available"]]; print("kernels missing: " + str(bad) if bad else "kernels ok")'
+    /opt/homebrew/opt/omlx/libexec/bin/python -c 'import sys; from omlx.custom_kernels import native_kernel_status as status; bad = [k for k, v in status().items() if not v["available"]]; print("kernels missing: " + str(bad) if bad else "kernels ok"); sys.exit(1 if bad else 0)'
 
 # tack checks upstream through the forge API, not git, so it needs a token:
 # anonymous GitHub allows about 40 lookups an hour, then pins stay put. gh
