@@ -30,29 +30,67 @@ in
       -- matched `rex.match.under("~/.pi/agent/sessions")` rejected every
       -- report (`no_rule`), and an untrusted record is never saved to resume.
 
-      -- Open the focused pane's working directory in Zed: the command palette
-      -- entry for `zed {cwd}`. Unbound on purpose; bind it with
+      -- Open the focused pane's working directory in Zed by running `zed .`
+      -- in a block on the host that owns the session. That block runs where
+      -- the session is, so on a Rex host the `zed` there is porthole's shim,
+      -- which hands the path to this Mac's Zed over ssh. Config actions run
+      -- on the client, so `rex.exec` would always exec on the Mac and give a
+      -- local editor a remote path; `rex.exec.session` is the one that
+      -- follows the session. `.` resolves on that side, so nothing here
+      -- translates between machines.
+      -- Unbound on purpose; bind it with
       --   rex.bind("cmd+shift+o", "open_in_zed")
       rex.action{
         name = "open_in_zed",
         title = "Open in Zed",
-        description = "Open the working directory of this pane in Zed",
+        description = "Run zed on the working directory of this pane, wherever the session lives",
         category = "Workspace",
-        keywords = "editor project folder",
+        keywords = "editor project folder remote ssh",
         run = function(ctx, args)
-          local p = rex.block.call("com.superlogical.terminal", "process", { block_id = ctx.block_id })
-          local cwd = p and (p.foreground or p.child or {}).cwd
-          if not cwd then error("cannot read this pane's working directory", 0) end
-          -- Absolute path: actions run inside the app, whose launchd PATH is
-          -- /usr/bin:/bin:/usr/sbin:/sbin. That misses /usr/local/bin, where
-          -- Zed's CLI symlink lives. `rex do` scripts run in the CLI process
-          -- instead, so probing PATH there shows the shell's, not this one.
-          local h, err = rex.exec.start(
-            { "/usr/local/bin/zed", cwd },
-            { cwd = cwd, detach = true }
-          )
-          if not h then error(err, 0) end
-          return { cwd = cwd }
+          -- The block supplies the directory, so `.` is the pane's own.
+          local r, err = rex.exec.session({ "zed", "." }, { block = ctx.block_id })
+          if not r then error(err, 0) end
+          if not r.ok then
+            local out = r.output:gsub("%s+$", "")
+            error("zed failed: " .. (out ~= "" and out or ("exit " .. tostring(r.code))), 0)
+          end
+          return { output = r.output }
+        end,
+      }
+
+      -- Close every terminal pane in this session whose program has exited
+      -- and been kept open. The terminal's process method reports last_exit
+      -- once its own program exits; a running shell or command reports null.
+      -- Unbound on purpose; run it with `rex do close_exited` or bind it with
+      --   rex.bind("cmd+shift+w", "close_exited")
+      rex.action{
+        name = "close_exited",
+        title = "Close Exited Panes",
+        description = "Close every terminal pane in this session whose program has exited",
+        category = "Workspace",
+        keywords = "cleanup dead finished close exit",
+        run = function(ctx, args)
+          local terminal = "com.superlogical.terminal"
+          local listing, err = rex.session.list_blocks{}
+          if not listing then error(err, 0) end
+          local closed, failed = {}, {}
+          for _, b in ipairs(listing.blocks) do
+            if b.creator_name == terminal then
+              local p = rex.block.call(terminal, "process", { block_id = b.block_id })
+              if p and p.last_exit ~= nil then
+                local ok, cerr = rex.call("block.close", {
+                  session_id = ctx.session_id,
+                  block_id = b.block_id,
+                })
+                if ok then
+                  table.insert(closed, b.block_id)
+                else
+                  table.insert(failed, { block_id = b.block_id, error = cerr })
+                end
+              end
+            end
+          end
+          return { closed = closed, failed = failed }
         end,
       }
 
