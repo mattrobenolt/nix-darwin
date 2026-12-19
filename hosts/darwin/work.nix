@@ -8,6 +8,10 @@
 
 let
   z53 = inputs.z53.packages.${pkgs.stdenv.hostPlatform.system}.default;
+  # Prebuilt omlx bundle from the mattware flake, same evaluation its CI and
+  # consumers use. The package carries the upstream Python runtime and Metal
+  # kernels, so no local build toolchain is involved.
+  omlx = inputs.mattware.packages.${pkgs.stdenv.hostPlatform.system}.omlx;
   nixSettings = import ../../common/nix-settings.nix;
   piWrapper = pkgs.writeShellScriptBin "pi" ''
     set -euo pipefail
@@ -140,11 +144,6 @@ in
     # Work-specific taps
     taps = [
       {
-        name = "jundot/omlx";
-        clone_target = "https://github.com/jundot/omlx";
-        trusted = true;
-      }
-      {
         name = "mattrobenolt/stuff";
         trusted = true;
       }
@@ -162,10 +161,7 @@ in
       }
     ];
 
-    # omlx builds without its Metal kernels here; run `just omlx-kernels`
-    # after any version bump (the recipe explains why).
     brews = [
-      "jundot/omlx/omlx"
       "mole"
       "steipete/tap/imsg"
       "tracy"
@@ -422,6 +418,30 @@ in
     };
 
     user.agents = {
+      # oMLX local LLM server. Was a Homebrew formula and brew service: the
+      # formula's keg venv and compile-time kernel options broke on every
+      # upgrade. The nix package unpacks the release DMG, which ships the
+      # kernels and xgrammar prebuilt, and launchd owns the server directly.
+      omlx = {
+        serviceConfig = {
+          Label = "com.mattrobenolt.omlx";
+          ProgramArguments = [
+            "${omlx}/bin/omlx"
+            "serve"
+          ];
+          EnvironmentVariables = {
+            OMLX_SUPERVISED = "launchd";
+            PATH = "/opt/homebrew/bin:/opt/homebrew/sbin:/usr/bin:/bin:/usr/sbin:/sbin";
+          };
+          WorkingDirectory = "/Users/matt";
+          RunAtLoad = true;
+          KeepAlive = true;
+          ProcessType = "Interactive";
+          StandardOutPath = "/Users/matt/Library/Logs/omlx.log";
+          StandardErrorPath = "/Users/matt/Library/Logs/omlx.log";
+        };
+      };
+
       # Configure Scroll Reverser to launch and reverse mouse only
       configure-scroll-reverser = {
         script = ''

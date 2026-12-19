@@ -65,9 +65,9 @@
     "type": "github",
     "owner": "mattrobenolt",
     "repo": "nixpkgs",
-    "rev": "f693731d427c1fc114c00fc2a17588adc9b5fa85",
-    "narHash": "sha256-HdDci8EFG1fsvz7LMF9tBQj3m7L033BqRGyrhQJF8pA=",
-    "lastModified": 1797560102,
+    "rev": "0216dd07523424c7cfff1b32dbcdc8054c3da709",
+    "narHash": "sha256-0tI+mS0CycbdHAnX0+fX9K08WGHWsBOd1ahslrXln2g=",
+    "lastModified": 1797640948,
     "public": true
   },
   "neovim-nightly-overlay": {
