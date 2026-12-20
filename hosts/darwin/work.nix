@@ -175,6 +175,7 @@ in
       "chatgpt"
       "claude"
       "discord"
+      "godot"
       "helium-browser"
       "imageoptim"
       "inbox"
