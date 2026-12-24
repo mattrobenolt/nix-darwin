@@ -39,6 +39,8 @@
     # pin management. Taken from the flake's tack pin, not nixpkgs, so the CLI
     # matches the resolver that wrote .tack/pins.lock.json.
     inputs.tack.packages.${pkgs.stdenv.hostPlatform.system}.default
+    # whois over RDAP, from its own pin.
+    inputs.whodis.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
 
   # Nix configuration

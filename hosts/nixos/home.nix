@@ -12,6 +12,7 @@
     sessionPath = [ "$HOME/.local/bin" ];
 
     packages = with pkgs; [
+      age
       ast-grep
       atuin
       awscli2
@@ -57,6 +58,8 @@
       # pin management, from the flake's tack pin so the CLI matches the
       # resolver that wrote .tack/pins.lock.json.
       inputs.tack.packages.${pkgs.stdenv.hostPlatform.system}.default
+      # whois over RDAP, from its own pin.
+      inputs.whodis.packages.${pkgs.stdenv.hostPlatform.system}.default
     ];
   };
 

@@ -100,6 +100,12 @@ group = "core"
 url = "https://pkgs.superlogical.com/rex/nix/snapshot.tar.gz"
 group = "core"
 
+# Prettier whois over RDAP. Its flake lists aarch64-darwin, aarch64-linux,
+# and x86_64-linux, which covers every host here.
+[inputs.whodis]
+url = "github:mattrobenolt/whodis"
+group = "core"
+
 # The tack CLI itself. Tracking release tags keeps the binary on PATH in step
 # with the resolver that wrote pins.lock.json.
 [inputs.tack]
