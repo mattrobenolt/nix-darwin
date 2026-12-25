@@ -384,6 +384,39 @@ in
         };
       };
 
+      # Memory curation. The single writer for the synced memory/ dir (moved
+      # off the Mac's launchd job, 2026-12-24). The wrapper gates on elapsed
+      # time/new sessions, so hourly ticks mostly skip.
+      curate-memory = {
+        description = "Curate pi memory files";
+        after = [
+          "network-online.target"
+          "qmd.service"
+        ];
+        wants = [ "qmd.service" ];
+        path = [
+          pkgs.nushell
+          pkgs.curl
+          pkgs.coreutils
+          pkgs.git
+          # Home-manager profile dir: makeBinPath appends /bin, yielding
+          # /etc/profiles/per-user/matt/bin (pi, qmd).
+          "/etc/profiles/per-user/matt"
+        ];
+        environment = {
+          HOME = "/Users/matt";
+        };
+        serviceConfig = {
+          Type = "oneshot";
+          User = "matt";
+          Group = "users";
+          WorkingDirectory = "/Users/matt/.pi/agent";
+          ExecStart = "${pkgs.nushell}/bin/nu /Users/matt/.pi/agent/skills/curate-memory/run.sh";
+          StandardOutput = "append:/Users/matt/.pi/agent/memory/curation.log";
+          StandardError = "append:/Users/matt/.pi/agent/memory/curation.log";
+        };
+      };
+
       # Zig caches and cargo target dirs are box-local; stignore keeps them
       # out of syncthing. Delete ones whose directory mtime is 14 days old.
       # The next build recreates them, and nothing on the Mac sees the delete.
@@ -497,6 +530,16 @@ in
         timerConfig = {
           OnCalendar = "*:0/15";
           # Box stops and starts; run missed embeds at boot.
+          Persistent = true;
+        };
+      };
+
+      curate-memory = {
+        description = "Run pi memory curation hourly";
+        wantedBy = [ "timers.target" ];
+        timerConfig = {
+          OnCalendar = "hourly";
+          # Box stops and starts; run missed ticks at boot.
           Persistent = true;
         };
       };

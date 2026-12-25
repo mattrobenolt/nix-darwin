@@ -497,40 +497,8 @@ in
         };
       };
 
-      pi-memory-curate = {
-        serviceConfig =
-          let
-            pi = piWrapper;
-            qmdVersion = "2.0.1";
-            qmd = pkgs.writeShellScriptBin "qmd" ''
-              QMD_DIR="''${XDG_DATA_HOME:-$HOME/.local/share}/qmd/${qmdVersion}"
-              if [ ! -d "$QMD_DIR/node_modules" ]; then
-                mkdir -p "$QMD_DIR"
-                (cd "$QMD_DIR" && ${pkgs.bun}/bin/bun add --trust @tobilu/qmd@${qmdVersion})
-              fi
-              exec "$QMD_DIR/node_modules/.bin/qmd" "$@"
-            '';
-          in
-          {
-            Label = "com.mattrobenolt.pi-memory-curate";
-            ProgramArguments = [
-              "${pkgs.nushell}/bin/nu"
-              "/Users/matt/.pi/agent/skills/curate-memory/run.sh"
-            ];
-            EnvironmentVariables = {
-              HOME = "/Users/matt";
-              PATH = "${pi}/bin:${qmd}/bin:${pkgs.nushell}/bin:${pkgs.bun}/bin:${pkgs.nodejs}/bin:/usr/bin:/bin";
-            };
-            # Run hourly — script decides whether to actually curate based on activity
-            StartInterval = 3600;
-            StandardOutPath = "/Users/matt/.pi/agent/memory/curation.log";
-            StandardErrorPath = "/Users/matt/.pi/agent/memory/curation.log";
-            # launchd defaults to cwd=/ and pi's find/ls tools default to cwd —
-            # without this, the curation agent walks the whole disk (TCC prompts).
-            WorkingDirectory = "/Users/matt/.pi/agent";
-            RunAtLoad = false;
-          };
-      };
+      # Memory curation moved to launchpad (systemd timer in
+      # hosts/nixos/launchpad). Exactly one writer across synced machines.
 
       # Syncthing, moved off the homebrew formula. State and config live in
       # ~/Library/Application Support/Syncthing (macOS default for any build),
