@@ -399,6 +399,8 @@ in
           pkgs.curl
           pkgs.coreutils
           pkgs.git
+          # pi's bash tool spawns `sh`; without bash on PATH it fails ENOENT.
+          pkgs.bash
           # Home-manager profile dir: makeBinPath appends /bin, yielding
           # /etc/profiles/per-user/matt/bin (pi, qmd).
           "/etc/profiles/per-user/matt"
