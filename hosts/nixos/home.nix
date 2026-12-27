@@ -60,6 +60,8 @@
       inputs.tack.packages.${pkgs.stdenv.hostPlatform.system}.default
       # whois over RDAP, from its own pin.
       inputs.whodis.packages.${pkgs.stdenv.hostPlatform.system}.default
+      # Terminal markdown viewer, from its own pin.
+      inputs.skink.packages.${pkgs.stdenv.hostPlatform.system}.default
     ];
   };
 

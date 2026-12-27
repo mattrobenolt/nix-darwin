@@ -33,6 +33,7 @@ treefmt-nix = "treefmt-nix"
 [inputs.nixpkgs]
 url = "github:NixOS/nixpkgs/nixos-unstable"
 group = "core"
+frozen = "23bf3288d87fd6d46b0f2ef6e7050b770839f5d6"
 
 [inputs.nix-darwin]
 url = "github:nix-darwin/nix-darwin/master"
@@ -119,3 +120,11 @@ group = "tooling"
 [inputs.zirenv]
 url = "github:mattrobenolt/zirenv"
 group = "tooling"
+
+# Terminal markdown viewer. Its flake builds for aarch64-darwin,
+# aarch64-linux, and x86_64-linux, which covers every host here. Pinned to
+# d6df78f: 4c4d679 trips an LLVM "Invalid type for value" error under Zig
+# 0.17.1 through baskingspot/raster.
+[inputs.skink]
+url = "github:mattrobenolt/skink?rev=d6df78fe9b80723b5a44614abdcecdf26d1eca3a"
+group = "core"

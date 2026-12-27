@@ -12,6 +12,7 @@
     "nixvim": "github:nix-community/nixvim",
     "porthole": "github:mattrobenolt/porthole",
     "rex": "https://pkgs.superlogical.com/rex/nix/snapshot.tar.gz",
+    "skink": "github:mattrobenolt/skink?rev=d6df78fe9b80723b5a44614abdcecdf26d1eca3a",
     "tack": "github:manic-systems/tack",
     "usgc-machine-report": "github:mattrobenolt/usgc-machine-report",
     "whodis": "github:mattrobenolt/whodis",
@@ -48,27 +49,27 @@
     "type": "github",
     "owner": "nix-community",
     "repo": "home-manager",
-    "rev": "46141248e1f027240150fe3c140c25ec66523efa",
-    "narHash": "sha256-jG8yArUAT/y+3AZhlIkb5jQvKiLwk5zS7Osvq5U5FvY=",
-    "lastModified": 1798081427,
+    "rev": "b6cc56a63aff4bbf35f9b147820d3ff55a4acdce",
+    "narHash": "sha256-yM6W4sQ/zq3zhPxuGWHf+3YWEmdH2kLDiOzrBLToFt4=",
+    "lastModified": 1798249372,
     "public": true
   },
   "llm-agents": {
     "type": "github",
     "owner": "numtide",
     "repo": "llm-agents.nix",
-    "rev": "c65f6be5dc7addc84d89c3309396a8f73f51b056",
-    "narHash": "sha256-S1WoJhG8Y4eAFGJJiWSXHxQ/5l46vlKNprg/gEvGAxY=",
-    "lastModified": 1798100756,
+    "rev": "f20c0b0cee7b1b762725e4561d785c9005d72717",
+    "narHash": "sha256-UjbBi98uQ/a+ml1+Ud8aw7erUfstp3QFAiHQFySriag=",
+    "lastModified": 1798320849,
     "public": true
   },
   "mattware": {
     "type": "github",
     "owner": "mattrobenolt",
     "repo": "nixpkgs",
-    "rev": "97e58be344bda01eafc206b81ef55c70771d943a",
-    "narHash": "sha256-G2Zm0Ob9tKUqjcRa9d269n6YOr/4d9fDlyYUKOdaRqQ=",
-    "lastModified": 1798085019,
+    "rev": "4f1e17a1a4058ea38ef02055816bbe6a13f53818",
+    "narHash": "sha256-E+01votlZee3hSBuj4IS1DA2mZBQ+A9GjyzMeGSY7lQ=",
+    "lastModified": 1798254518,
     "public": true
   },
   "neovim-nightly-overlay": {
@@ -84,9 +85,9 @@
     "type": "github",
     "owner": "nix-darwin",
     "repo": "nix-darwin",
-    "rev": "193967a6b7ee10901e53b71eb3a8570f7519bfed",
-    "narHash": "sha256-8Wr9GxYa8qw1hUvZrAhEn4ajCYqEgOszpx+JADcBlWE=",
-    "lastModified": 1798087614,
+    "rev": "01dde221faa09bec1d8a34520c7dfba645eacb13",
+    "narHash": "sha256-OF24AGNBAzo46raRPbYagAlIXutoG8zq9kwn0zvukt0=",
+    "lastModified": 1798120042,
     "public": true
   },
   "nix-index-database": {
@@ -135,9 +136,18 @@
   },
   "rex": {
     "type": "tarball",
-    "url": "https://pkgs.superlogical.com/rex/nix/snapshot/1.1.0-snapshot.3784.tar.gz",
-    "narHash": "sha256-phiIcUVzypUs5o6GlaPm6DEyD5ZVlJ/DwL+NvQ93DLs=",
-    "lastModified": 1798071196
+    "url": "https://pkgs.superlogical.com/rex/nix/snapshot/1.1.0-snapshot.3927.tar.gz",
+    "narHash": "sha256-m1pjLKRERqQN9fIenlm48UuRBeVw5Ul6f99uneZJ0oo=",
+    "lastModified": 1798327035
+  },
+  "skink": {
+    "type": "github",
+    "owner": "mattrobenolt",
+    "repo": "skink",
+    "rev": "d6df78fe9b80723b5a44614abdcecdf26d1eca3a",
+    "narHash": "sha256-unz7/L4z70NRfesBvZMxLN5kgt2D51Up0I3EBWlNSzM=",
+    "lastModified": 1798319239,
+    "public": true
   },
   "tack": {
     "type": "github",
@@ -171,9 +181,9 @@
     "type": "github",
     "owner": "mattrobenolt",
     "repo": "whodis",
-    "rev": "df88d59d5a5098f459109fbc2d1fe94bfe56bee7",
-    "narHash": "sha256-t5DwsnjvOpEAexIHq+98hvWQ4JkeXHcYUaWCjO/H/qA=",
-    "lastModified": 1798114540,
+    "rev": "6674c818877dfe38d8693006a4a358552548db4a",
+    "narHash": "sha256-UHvooy1HM27ws/LB1HJOzcxF0zO+woZNbfOKXwaMs2Q=",
+    "lastModified": 1798119864,
     "public": true
   },
   "z53": {
