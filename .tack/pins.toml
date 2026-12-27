@@ -33,7 +33,7 @@ treefmt-nix = "treefmt-nix"
 [inputs.nixpkgs]
 url = "github:NixOS/nixpkgs/nixos-unstable"
 group = "core"
-frozen = "23bf3288d87fd6d46b0f2ef6e7050b770839f5d6"
+frozen = "ff6e8e44fe8aeef391ffa99cb60140ebb52831d5"
 
 [inputs.nix-darwin]
 url = "github:nix-darwin/nix-darwin/master"
