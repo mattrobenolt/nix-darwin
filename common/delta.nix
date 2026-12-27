@@ -74,10 +74,10 @@
         # Chrome. One accent on the file name, everything else neutral, so the
         # colored part of the screen stays the diff itself.
         #
-        # `diffstat` is the TUI-only attribute that heads each file with its
-        # `git diff --stat` row; the pager ignores the word and keeps the rest.
-        # It replaces the old TUI-only `file-header = stat`.
-        file-style = "diffstat bold #bd93f9";
+        # Delta 0.25 removed the TUI-only `diffstat` word from file-style. The
+        # TUI now folds each file to its `git diff --stat` row by default; see
+        # file-folded-style under git.settings.delta below.
+        file-style = "bold #bd93f9";
         commit-decoration-style = "#bd93f9 ul";
 
         # Density. Delta's defaults frame every file with a full-width rule and
@@ -120,6 +120,11 @@
       # and not a `difft` that happens to be on PATH. The TUI runs it with
       # `--display=json`; without it the `difftastic` feature does nothing.
       difftastic-command = lib.getExe pkgs.difftastic;
+
+      # Folded files show their `git diff --stat` row, not delta's file header.
+      # This is the 0.25 default and the replacement for the old
+      # `file-style = "diffstat ..."`, which 0.25 rejects.
+      file-folded-style = "diffstat";
 
       # The TUI owns the screen, so mouse reporting costs nothing that plain
       # less was keeping: the wheel scrolls, a click selects, a second folds.
