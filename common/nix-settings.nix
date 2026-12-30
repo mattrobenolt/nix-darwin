@@ -2,6 +2,13 @@ let
   # One entry per binary cache, in preference order. The order feeds
   # substituters directly, and ncro uses the same list for its upstreams.
   caches = [
+    # cache.nixos.org is in the list on purpose: NixOS adds it to
+    # substituters by default, and without it every build that touches a
+    # stock nixpkgs derivation misses the one cache that has it.
+    {
+      url = "https://cache.nixos.org";
+      publicKey = "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY=";
+    }
     {
       url = "https://mattrobenolt.cachix.org";
       publicKey = "mattrobenolt.cachix.org-1:sn1IDSC4OxQvWaOVD4RRcqyKlket5wgb11nd1QII6i8=";

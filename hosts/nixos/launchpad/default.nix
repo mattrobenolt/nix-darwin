@@ -820,14 +820,19 @@ in
   # Local binary cache router in front of the configured substituters. The
   # Nix client above talks only to it, so it races narinfos in parallel and
   # hedges slow NAR downloads instead of trying upstreams in list order.
+  #
+  # Upstreams get public_keys (plural), all of nixSettings.trustedPublicKeys:
+  # pull-through caches such as cachix return narinfos signed by whichever
+  # cache built the path (nix-community, devenv, ...), and a single-key check
+  # rejects those before Nix sees them. Nix re-verifies against the same keys.
   services.ncro = {
     enable = true;
     settings = {
       server.listen = "127.0.0.1:8080";
       upstreams = lib.imap1 (i: c: {
         inherit (c) url;
-        public_key = c.publicKey;
         priority = i * 10;
+        public_keys = nixSettings.trustedPublicKeys;
       }) nixSettings.caches;
     };
   };
