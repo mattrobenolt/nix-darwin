@@ -62,6 +62,10 @@
       inputs.whodis.packages.${pkgs.stdenv.hostPlatform.system}.default
       # Terminal markdown viewer, from its own pin.
       inputs.skink.packages.${pkgs.stdenv.hostPlatform.system}.default
+      # Zig per-checkout build cache manager, from its own pin.
+      inputs.shed.packages.${pkgs.stdenv.hostPlatform.system}.default
+      # Nix linter and language server, from its own pin.
+      inputs.nib.packages.${pkgs.stdenv.hostPlatform.system}.default
     ];
   };
 
@@ -73,6 +77,13 @@
   # hosts/darwin/home/rex.nix.
   xdg.configFile."rex/init.lua".text = ''
     -- Managed by home-manager (hosts/nixos/home.nix); see the comment there.
+
+    -- Skink reports `skink <absolute doc path>` (no flags), and Rex ships
+    -- no rule for it. Under `/` trusts a document anywhere. Matches
+    -- hosts/darwin/home/rex.nix.
+    rex.set("resume.trust.skink", {
+      command = { "skink", rex.match.under("/") },
+    })
   '';
 
   # The Zed remote server runs with the settings on this host, not the
@@ -87,6 +98,20 @@
     {
       "session": {
         "trust_all_worktrees": true
+      },
+      "languages": {
+        "Nix": {
+          "language_servers": ["nil", "!nixd", "..."],
+          "formatter": "language_server"
+        }
+      },
+      "lsp": {
+        "nil": {
+          "binary": {
+            "path": "/etc/profiles/per-user/matt/bin/nib",
+            "arguments": ["lsp"]
+          }
+        }
       }
     }
   '';

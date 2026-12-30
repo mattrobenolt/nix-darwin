@@ -121,10 +121,27 @@ group = "tooling"
 url = "github:mattrobenolt/zirenv"
 group = "tooling"
 
-# Terminal markdown viewer. Its flake builds for aarch64-darwin,
-# aarch64-linux, and x86_64-linux, which covers every host here. Pinned to
-# d6df78f: 4c4d679 trips an LLVM "Invalid type for value" error under Zig
-# 0.17.1 through baskingspot/raster.
+# Terminal markdown viewer.
 [inputs.skink]
-url = "github:mattrobenolt/skink?rev=d6df78fe9b80723b5a44614abdcecdf26d1eca3a"
+url = "github:mattrobenolt/skink"
 group = "core"
+
+[inputs.tree-sitter-lean]
+url = "github:tree-sitter-grammars/tree-sitter-lean"
+type = "fetch"
+group = "neovim"
+
+[inputs.colophon]
+url = "github:mattrobenolt/colophon"
+group = "core"
+
+# Zig per-checkout build cache manager.
+[inputs.shed]
+url = "github:baskingspot/shed"
+group = "core"
+
+# Nix linter and language server. Builds for aarch64-darwin, aarch64-linux,
+# and x86_64-linux, which covers every host here.
+[inputs.nib]
+url = "github:manic-systems/nib"
+group = "tooling"

@@ -30,6 +30,14 @@ in
       -- matched `rex.match.under("~/.pi/agent/sessions")` rejected every
       -- report (`no_rule`), and an untrusted record is never saved to resume.
 
+      -- Skink reports `skink <absolute doc path>` (no flags), and Rex ships
+      -- no rule for it, so every report hit `no_rule`. Under `/` trusts a
+      -- document anywhere, not just under home. Matches
+      -- hosts/nixos/home.nix.
+      rex.set("resume.trust.skink", {
+        command = { "skink", rex.match.under("/") },
+      })
+
       -- Open the focused pane's working directory in Zed by running `zed .`
       -- in a block on the host that owns the session. That block runs where
       -- the session is, so on a Rex host the `zed` there is porthole's shim,

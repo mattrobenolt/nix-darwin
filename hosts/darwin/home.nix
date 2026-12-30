@@ -3,6 +3,7 @@
 {
   imports = [
     ../../common/leaf.nix
+    ../../common/colophon.nix
     ./home/ghostty.nix
     ./home/git.nix
     ./home/lazygit.nix

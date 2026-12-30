@@ -43,6 +43,10 @@
     inputs.whodis.packages.${pkgs.stdenv.hostPlatform.system}.default
     # Terminal markdown viewer, from its own pin.
     inputs.skink.packages.${pkgs.stdenv.hostPlatform.system}.default
+    # Zig per-checkout build cache manager, from its own pin.
+    inputs.shed.packages.${pkgs.stdenv.hostPlatform.system}.default
+    # Nix linter and language server, from its own pin.
+    inputs.nib.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
 
   # Nix configuration

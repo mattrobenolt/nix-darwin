@@ -1,4 +1,14 @@
 { inputs, pkgs, ... }:
+let
+  # This nixpkgs pin's nvim-treesitter grammar set has no Lean. Build it from
+  # the tack pin; the repo ships parser and queries together, so
+  # grammarToPlugin installs both.
+  leanGrammar = pkgs.tree-sitter.buildGrammar {
+    language = "lean";
+    version = "0.2.0";
+    src = inputs.tree-sitter-lean;
+  };
+in
 {
   imports = [ inputs.nixvim.homeModules.nixvim ];
 
@@ -299,6 +309,7 @@
         json5
         jsonnet
         just
+        leanGrammar
         lua
         make
         markdown
@@ -312,6 +323,7 @@
         rust
         ssh_config
         terraform
+        tlaplus
         toml
         typescript
         vim

@@ -146,6 +146,19 @@ in
           devices = [ "Matts-MBP" ];
           # Sync permission bits so auth.json keeps 0600.
           ignorePerms = false;
+          # pi appends to the session .jsonl files continuously, and every
+          # appended block makes syncthing rewrite the whole grown file on
+          # the other host. Batch a continuously changing file for 5 min
+          # before scanning it (default is 60 s). Edits that stop, like
+          # auth.json and settings.json, still sync after the 10 s quiet
+          # window of fsWatcherDelayS. Match these on the Mac's config.xml.
+          fsWatcherTimeoutS = 300;
+          # Wait for incoming updates to settle before pulling.
+          pullerDelayS = 10;
+          # One hashing routine (default is half the cores) and a small
+          # write fan-out, so scans do not light up every core.
+          hashers = 1;
+          maxConcurrentWrites = 4;
         };
 
         folders."bjkky-xjf6r" = {

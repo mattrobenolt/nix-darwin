@@ -31,6 +31,7 @@ in
   imports = [
     ../home.nix
     ../../../common/leaf.nix
+    ../../../common/colophon.nix
     inputs.porthole.homeModules.porthole-remote
   ];
 

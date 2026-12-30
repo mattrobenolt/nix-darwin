@@ -346,9 +346,13 @@ in
       }
     );
 
-    # Nix daemon custom configuration
+    # Nix daemon custom configuration. extra-substituters is what actually
+    # queries the caches: extra-trusted-substituters only lets root/trusted
+    # users add them, which nobody does on this Mac. Determinate's nix.conf
+    # already supplies cache.nixos.org and install.determinate.systems.
     "nix/nix.custom.conf".text = ''
       download-buffer-size = ${nixSettings.downloadBufferSize}
+      extra-substituters = ${lib.concatStringsSep " " nixSettings.substituters}
       extra-trusted-substituters = ${lib.concatStringsSep " " nixSettings.substituters}
       extra-trusted-public-keys = ${lib.concatStringsSep " " nixSettings.trustedPublicKeys}
       trusted-users = ${lib.concatStringsSep " " nixSettings.trustedUsers}
