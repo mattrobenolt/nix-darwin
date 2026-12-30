@@ -150,3 +150,8 @@ group = "tooling"
 [inputs.dix]
 url = "github:manic-systems/dix"
 group = "tooling"
+
+# Nix binary cache routing proxy. Enabled on the desktop host only.
+[inputs.ncro]
+url = "github:manic-systems/ncro"
+group = "tooling"

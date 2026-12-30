@@ -120,6 +120,7 @@
             inputs.agenix.nixosModules.default
             inputs.z53.nixosModules.default
             inputs.rex.nixosModules.default
+            inputs.ncro.nixosModules.default
             ./hosts/nixos/launchpad/default.nix
 
             {

@@ -769,7 +769,10 @@ in
         "nix-command"
         "flakes"
       ];
-      extra-substituters = nixSettings.substituters;
+      # ncro is the only substituter: it races the caches in
+      # nixSettings.caches and streams the winner through. The module adds
+      # every upstream public key to trusted-public-keys.
+      substituters = lib.mkForce [ "http://127.0.0.1:8080" ];
       extra-trusted-public-keys = nixSettings.trustedPublicKeys;
       trusted-users = nixSettings.trustedUsers;
       # Set when the box was 8GB (c9g.xlarge): the kernel OOM-killed nix
@@ -812,6 +815,21 @@ in
   boot.kernel.sysctl = {
     "vm.swappiness" = 10;
     "vm.min_free_kbytes" = 262144;
+  };
+
+  # Local binary cache router in front of the configured substituters. The
+  # Nix client above talks only to it, so it races narinfos in parallel and
+  # hedges slow NAR downloads instead of trying upstreams in list order.
+  services.ncro = {
+    enable = true;
+    settings = {
+      server.listen = "127.0.0.1:8080";
+      upstreams = lib.imap1 (i: c: {
+        inherit (c) url;
+        public_key = c.publicKey;
+        priority = i * 10;
+      }) nixSettings.caches;
+    };
   };
 
   # No interactive user sits in front of this box. Kill the largest consumer

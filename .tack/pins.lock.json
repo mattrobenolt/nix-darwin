@@ -7,6 +7,7 @@
     "home-manager": "github:nix-community/home-manager",
     "llm-agents": "github:numtide/llm-agents.nix",
     "mattware": "github:mattrobenolt/nixpkgs",
+    "ncro": "github:manic-systems/ncro",
     "neovim-nightly-overlay": "github:nix-community/neovim-nightly-overlay",
     "nib": "github:manic-systems/nib",
     "nix-darwin": "github:nix-darwin/nix-darwin/master",
@@ -93,6 +94,15 @@
     "rev": "22590129271195f383d21041cf7d2d0b0796d247",
     "narHash": "sha256-NvtKyyHUsh2gMt0lRLc7FonJX4snTk8xz4A0h8w3jLo=",
     "lastModified": 1798517369,
+    "public": true
+  },
+  "ncro": {
+    "type": "github",
+    "owner": "manic-systems",
+    "repo": "ncro",
+    "rev": "45aa2149b43dee4f14e149999e6553194c0e20c1",
+    "narHash": "sha256-seIR4yVCQcCjETPQPBMjF0gS7pNZtLJbB8IgsEXSSMk=",
+    "lastModified": 1798161819,
     "public": true
   },
   "neovim-nightly-overlay": {
