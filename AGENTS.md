@@ -14,7 +14,7 @@ Run `just` recipes from the repo root. Do not call `darwin-rebuild` or `nixos-re
 just check    # build the current host config, no activation
 just apply    # rebuild and switch
 just fmt      # format all Nix files
-just lint     # statix + deadnix
+just lint     # nib
 just fix      # auto-fix lint issues
 just update   # bump pins: all of them, or a group (core, neovim, tooling)
 just look     # show pin drift without writing the lock
@@ -22,7 +22,7 @@ just look     # show pin drift without writing the lock
 
 `just apply` prompts for sudo when activation needs it. For validation work, prefer `just check`.
 
-`nix develop` provides the tooling: just, statix, deadnix, nixfmt, fd, gum, nushell, agenix, tack, nixos-rebuild, tofu, awscli2. After the first apply, `just` is a system package on the Mac and a home package on the NixOS hosts.
+`nix develop` provides the tooling: just, nib, nixfmt, fd, gum, nushell, agenix, tack, nixos-rebuild, tofu, awscli2. After the first apply, `just` is a system package on the Mac and a home package on the NixOS hosts.
 
 ### launchpad recipes (remote EC2 box)
 

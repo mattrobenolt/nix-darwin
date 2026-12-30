@@ -19,7 +19,6 @@
       bc
       bun
       curl
-      deadnix
       dnsutils
       dust
       entr
@@ -47,7 +46,6 @@
       rtk
       ruff
       socat
-      statix
       strace
       uv
       vim.xxd # xxd only; these hosts do not install vim

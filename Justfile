@@ -114,14 +114,12 @@ fmt:
 [doc("Check for linting issues")]
 [group("nix")]
 lint:
-    statix check --ignore .direnv --ignore .tack --ignore '**/hardware-configuration.nix' .
-    fd --extension nix --exclude hardware-configuration.nix --exclude .direnv --exclude .tack --exec-batch deadnix
+    nib check
 
 [doc("Fix linting issues automatically")]
 [group("nix")]
 fix:
-    statix fix --ignore .direnv --ignore .tack --ignore '**/hardware-configuration.nix' .
-    fd --extension nix --exclude hardware-configuration.nix --exclude .direnv --exclude .tack --exec-batch deadnix --edit
+    nib check --fix
 
 # tack checks upstream through the forge API, not git, so it needs a token:
 # anonymous GitHub allows about 40 lookups an hour, then pins stay put. gh

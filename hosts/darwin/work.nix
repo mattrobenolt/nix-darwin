@@ -73,7 +73,6 @@ in
     btop
     bun
     clang
-    deadnix
     dust
     entr
     exiftool
@@ -112,7 +111,6 @@ in
     sentry-cli
     shellcheck
     socat
-    statix
     swift
     swift-format
     timg

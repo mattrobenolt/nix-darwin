@@ -30,7 +30,6 @@
           packages =
             with nixpkgs.legacyPackages.${system};
             [
-              deadnix
               fd
               gum
               just
@@ -42,7 +41,6 @@
               nixos-rebuild
               nushell
               opentofu
-              statix
               awscli2
             ]
             ++ [
@@ -52,6 +50,8 @@
               # pin management. Comes from the tack pin so the CLI matches the
               # resolver that wrote .tack/pins.lock.json.
               inputs.tack.packages.${system}.default
+              # single Nix linter and language server; replaces statix and deadnix.
+              inputs.nib.packages.${system}.default
             ];
           shellHook = ''
             export GH_TOKEN=$(${nixpkgs.legacyPackages.${system}.gh}/bin/gh auth token)
