@@ -38,9 +38,9 @@
     "type": "github",
     "owner": "mattrobenolt",
     "repo": "colophon",
-    "rev": "41d9c86aff8f8c672ba0b5c1190628a72924b33f",
-    "narHash": "sha256-SHKAUsqgkkiDPJZx/Tnc7+08l/Zy8WeN3dbU8C/KbS8=",
-    "lastModified": 1798605757,
+    "rev": "80f63a036c1846d8f06778ccfbd12d0f6eeba055",
+    "narHash": "sha256-+YhQK7WQbY4oUBsM+iOV8rArd3gRCC4ovtVpY1DktHY=",
+    "lastModified": 1798612903,
     "public": true
   },
   "dix": {
@@ -73,9 +73,9 @@
     "type": "github",
     "owner": "nix-community",
     "repo": "home-manager",
-    "rev": "8f0de8fd48aba2406b21f8b00e989374415726c8",
-    "narHash": "sha256-vrKkGYfUm3oPQJMbPNaSaJgMY5vc8FnmfkAmEY7L2Bc=",
-    "lastModified": 1798600324,
+    "rev": "92be9b8251824b857fdc27ace1b413b00a3a53d3",
+    "narHash": "sha256-UJsOFe6Ii5MK8bjpIAvvWugGlc5MQIulBgBoJhVvVmI=",
+    "lastModified": 1798625128,
     "public": true
   },
   "llm-agents": {
@@ -178,26 +178,26 @@
   },
   "rex": {
     "type": "tarball",
-    "url": "https://pkgs.superlogical.com/rex/nix/snapshot/1.1.0-snapshot.3941.tar.gz",
-    "narHash": "sha256-0EdvJAtsOJLRe4q8dv0FyDi6bSBDFIIuVRXektCGoBM=",
-    "lastModified": 1798600226
+    "url": "https://pkgs.superlogical.com/rex/nix/snapshot/1.1.0-snapshot.3944.tar.gz",
+    "narHash": "sha256-uN/IWZYUb0YyroJldWRMZ4jBkASH5JyY9iqlHaos9F8=",
+    "lastModified": 1798651419
   },
   "shed": {
     "type": "github",
     "owner": "baskingspot",
     "repo": "shed",
-    "rev": "5f4175f94122855a493d2f16dd291572f4040090",
-    "narHash": "sha256-xygf0mekbhkeXAInKngQN1yNnXsYjObJS73WSETYrEI=",
-    "lastModified": 1798585386,
+    "rev": "7a692a095c2f442a641d99f2d596df47ed62e441",
+    "narHash": "sha256-vHODgtwQJUm3ECpaocEH1ziWjmatSAx68ur9U8Lv67c=",
+    "lastModified": 1798614951,
     "public": true
   },
   "skink": {
     "type": "github",
     "owner": "mattrobenolt",
     "repo": "skink",
-    "rev": "78003dd28460ce0ab78d3c2316c69689f13962a9",
-    "narHash": "sha256-DytFmlZ59VTuCnVjbAwPiZwNimX/xSokliVCjMNnzvY=",
-    "lastModified": 1798593632,
+    "rev": "b7be9fec0455d7f93d1610b23e5bd5465503b96b",
+    "narHash": "sha256-wwDVrz7oFjQDdZ/ax5FSMG9gzzLzJnLRqjRv0tHjHl8=",
+    "lastModified": 1798628671,
     "public": true
   },
   "tack": {
