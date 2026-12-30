@@ -145,3 +145,8 @@ group = "core"
 [inputs.nib]
 url = "github:manic-systems/nib"
 group = "tooling"
+
+# Diff two Nix closures or system generations.
+[inputs.dix]
+url = "github:manic-systems/dix"
+group = "tooling"

@@ -47,6 +47,8 @@
     inputs.shed.packages.${pkgs.stdenv.hostPlatform.system}.default
     # Nix linter and language server, from its own pin.
     inputs.nib.packages.${pkgs.stdenv.hostPlatform.system}.default
+    # Diff Nix closures and system generations, from its own pin.
+    inputs.dix.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
 
   # Nix configuration

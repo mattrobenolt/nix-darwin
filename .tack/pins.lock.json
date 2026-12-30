@@ -2,6 +2,7 @@
   "$declared": {
     "agenix": "github:ryantm/agenix",
     "colophon": "github:mattrobenolt/colophon",
+    "dix": "github:manic-systems/dix",
     "gh-worktree": "github:mattrobenolt/gh-worktree",
     "home-manager": "github:nix-community/home-manager",
     "llm-agents": "github:numtide/llm-agents.nix",
@@ -39,6 +40,15 @@
     "rev": "41d9c86aff8f8c672ba0b5c1190628a72924b33f",
     "narHash": "sha256-SHKAUsqgkkiDPJZx/Tnc7+08l/Zy8WeN3dbU8C/KbS8=",
     "lastModified": 1798605757,
+    "public": true
+  },
+  "dix": {
+    "type": "github",
+    "owner": "manic-systems",
+    "repo": "dix",
+    "rev": "3a7865318795751653a5321341a7814c3f207d66",
+    "narHash": "sha256-w1okrfrfMdItBeay+cZomc6HzumKXhbfGNI0DkF2ZQQ=",
+    "lastModified": 1798450843,
     "public": true
   },
   "flake-parts": {
