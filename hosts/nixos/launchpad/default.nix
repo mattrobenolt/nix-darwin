@@ -645,7 +645,6 @@ in
     git
     iftop
     iotop
-    lazygit
     lsof
     neovim
     net-tools

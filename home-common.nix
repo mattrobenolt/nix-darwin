@@ -9,6 +9,7 @@
     ./common/gh.nix
     ./common/git.nix
     ./common/hunk.nix
+    ./common/lazygit.nix
     ./common/starship.nix
     ./common/zsh.nix
     ./common/atuin.nix

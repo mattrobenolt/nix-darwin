@@ -30,10 +30,20 @@ flake-parts = "flake-parts"
 nixpkgs-lib = "nixpkgs-lib"
 treefmt-nix = "treefmt-nix"
 
+# Nested inputs shared by several pins, found by `tack dedup`. One copy of each
+# in the lock instead of one per consumer. The auto-dedup entries get no
+# top-level pin: `tack update` locks each from its consumers and prunes it when
+# nothing declares it again.
+mattware = "mattware"
+fenix = "fenix"
+mbx = "mr-boxington"
+baskingspot = "nix"
+rust-analyzer-src = "rust-analyzer"
+rust-overlay = "rust-overlay"
+
 [inputs.nixpkgs]
 url = "github:NixOS/nixpkgs/nixos-unstable"
 group = "core"
-frozen = "ff6e8e44fe8aeef391ffa99cb60140ebb52831d5"
 
 [inputs.nix-darwin]
 url = "github:nix-darwin/nix-darwin/master"
@@ -82,9 +92,6 @@ group = "core"
 [inputs.usgc-machine-report]
 url = "github:mattrobenolt/usgc-machine-report"
 group = "core"
-
-[inputs.usgc-machine-report.follows]
-mattware = "mattware"
 
 # gh extension: isolated git worktrees for PRs, issues, and workflow runs.
 # Not in nixpkgs. The flake ships the extension as packages.default, with bash,

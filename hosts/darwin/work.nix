@@ -89,7 +89,6 @@ in
     jinja2-cli
     just
     kustomize
-    lazygit
     less
     luarocks
     mariadb.client

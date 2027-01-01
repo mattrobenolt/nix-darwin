@@ -6,7 +6,6 @@
     ../../common/colophon.nix
     ./home/ghostty.nix
     ./home/git.nix
-    ./home/lazygit.nix
     ./home/omlx.nix
     ./home/porthole.nix
     ./home/rex.nix
