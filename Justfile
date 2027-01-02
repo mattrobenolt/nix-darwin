@@ -122,18 +122,62 @@ fix:
     nib check --fix
 
 # tack checks upstream through the forge API, not git, so it needs a token:
-# anonymous GitHub allows about 40 lookups an hour, then pins stay put. gh
-# already holds one. TACK_NIX_CONF_TOKENS=1 does not work here: the
-# access-tokens in nix.conf do not reach tack under this nix.
+# anonymous GitHub allows about 60 lookups an hour, then pins stay put.
+# Pass one fresh token per invocation to the tack process only. Never export
+# GH_TOKEN into the shell, where it would pin a token past its expiry.
 [doc("Update pins. Groups: core neovim tooling (omit for everything)")]
 [group("scripts")]
 update *pins:
-    tack update {{ pins }}
+    #!/usr/bin/env bash
+    set -euo pipefail
+    tok="$( (unset GH_TOKEN GITHUB_TOKEN; gh auth token 2>/dev/null) || true )"
+    if [ -n "$tok" ]; then
+      export GH_TOKEN="$tok"
+    fi
+    exec tack update {{ pins }}
 
 [doc("Show pin drift without writing the lock. Same groups as `just update`")]
 [group("scripts")]
 look *pins:
-    tack look {{ pins }}
+    #!/usr/bin/env bash
+    set -euo pipefail
+    tok="$( (unset GH_TOKEN GITHUB_TOKEN; gh auth token 2>/dev/null) || true )"
+    if [ -n "$tok" ]; then
+      export GH_TOKEN="$tok"
+    fi
+    exec tack look {{ pins }}
+
+[doc("Upgrade gh credentials to 8h auto-refreshing OAuth tokens and refresh Nix's token now")]
+[group("nix")]
+nix-auth-upgrade:
+    env -u GH_TOKEN -u GITHUB_TOKEN gh auth refresh --expiring
+    just nix-auth-refresh
+
+[doc("Refresh Nix's GitHub token file immediately via gh auth token")]
+[group("nix")]
+nix-auth-refresh:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    # If the scheduled service is installed, let it run (shared ownership logic).
+    # Otherwise write directly, so this works before the first just apply.
+    if [ "$(uname -s)" = "Darwin" ] && launchctl print "gui/$(id -u)/org.nixos.nix-github-auth" >/dev/null 2>&1; then
+      launchctl kickstart "gui/$(id -u)/org.nixos.nix-github-auth"
+      sleep 1
+      ls -l "$HOME/.local/share/nix-github-auth/access-tokens.conf"
+    elif [ "$(uname -s)" = "Darwin" ]; then
+      mkdir -p "$HOME/.local/share/nix-github-auth"
+      chmod 0700 "$HOME/.local/share/nix-github-auth"
+      tok="$( (unset GH_TOKEN GITHUB_TOKEN; gh auth token) )"
+      umask 077
+      tmp="$HOME/.local/share/nix-github-auth/.tmp.$$"
+      printf 'access-tokens = github.com=%s\n' "$tok" > "$tmp"
+      chmod 0400 "$tmp"
+      mv -f "$tmp" "$HOME/.local/share/nix-github-auth/access-tokens.conf"
+      ls -l "$HOME/.local/share/nix-github-auth/access-tokens.conf"
+    else
+      sudo systemctl restart nix-github-auth.service
+      ls -l /var/lib/nix-github-auth/access-tokens.conf
+    fi
 
 [doc("Edit an agenix secret and stage it, e.g. `just secret cloudflared-rex`")]
 [group("scripts")]

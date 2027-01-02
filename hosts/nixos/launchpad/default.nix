@@ -26,6 +26,7 @@ in
   imports = [
     ../common.nix
     ./hardware.nix
+    ./nix-github-auth.nix
   ];
 
   # The data volume. The root ext4 volume holds the OS and /var only.
@@ -211,17 +212,8 @@ in
       mode = "0600";
       symlink = false;
     };
-    # GitHub token for private flake inputs, as a nix config fragment
-    # (`access-tokens = github.com=<token>`). Included from /etc/nix/nix.conf
-    # by nix.extraOptions below. Devshell evals run as matt on this box, so
-    # 0400 owned by matt is enough; root reads it through the same path.
-    github-access-token = {
-      file = ../../../secrets/github-access-token.age;
-      path = "/etc/nix/access-tokens.conf";
-      owner = "matt";
-      group = "users";
-      mode = "0400";
-    };
+    # GitHub authentication for Nix comes from hosts/nixos/launchpad/nix-github-auth.nix.
+
     # Cloudflare Tunnel token for the rex-launchpad tunnel. Read by the
     # cloudflared unit through LoadCredential, so 0400 root is enough.
     cloudflared-rex = {
@@ -752,16 +744,7 @@ in
   };
 
   nix = {
-    # Private GitHub flake inputs (the internal repos) need `access-tokens`.
-    # Nothing else works for them: netrc credentials do reach api.github.com,
-    # but the github: fetcher only switches to the authenticated tarball
-    # endpoint when it has an access token, so private repos 404 without it.
-    #
-    # The token stays out of the store. The agenix file at
-    # /etc/nix/access-tokens.conf holds the `access-tokens = ...` line, and
-    # `!include` (not `include`) tolerates a missing file: a broken secret
-    # degrades to anonymous fetches instead of breaking every nix command.
-    extraOptions = "!include /etc/nix/access-tokens.conf";
+    # `nix.extraOptions` (`!include`) comes from hosts/nixos/launchpad/nix-github-auth.nix.
 
     settings = {
       experimental-features = [

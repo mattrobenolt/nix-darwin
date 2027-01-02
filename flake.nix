@@ -53,8 +53,12 @@
               # single Nix linter and language server; replaces statix and deadnix.
               inputs.nib.packages.${system}.default
             ];
+          # Do not export GH_TOKEN here: it overrides gh's keyring/refresh and
+          # snapshots a token whose lifetime can be 8 hours. Let tack pull
+          # access-tokens from nix.conf itself (updated token fragment comes
+          # from the host's gh-backed timer module).
           shellHook = ''
-            export GH_TOKEN=$(${nixpkgs.legacyPackages.${system}.gh}/bin/gh auth token)
+            export TACK_NIX_CONF_TOKENS=1
           '';
         };
 

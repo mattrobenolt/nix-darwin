@@ -43,6 +43,7 @@ in
   imports = [
     inputs.z53.darwinModules.default
     ./disable-bloat.nix
+    ./nix-github-auth.nix
   ];
 
   services.z53 = {

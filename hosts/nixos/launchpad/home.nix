@@ -30,6 +30,7 @@ in
   # hosts/nixos/home.nix.
   imports = [
     ../home.nix
+    ./git-https.nix
     ../../../common/leaf.nix
     ../../../common/colophon.nix
     inputs.porthole.homeModules.porthole-remote
@@ -86,15 +87,13 @@ in
       # every tool hardcodes, so per-tool socket overrides are gone.
     };
 
-    # 1Password service account token lives ONLY on disk (0600), never in the
-    # nix store. Loaded per shell when present. See README "Secrets" — and
-    # note systemd services do not get this; if one ever needs op, give the
-    # unit an EnvironmentFile pointing at the same file.
-    sessionVariablesExtra = ''
-      if [ -r "$HOME/.config/op/service-account-token" ]; then
-        export OP_SERVICE_ACCOUNT_TOKEN="$(cat "$HOME/.config/op/service-account-token")"
-      fi
-    '';
+    # OP_SERVICE_ACCOUNT_TOKEN is intentionally not exported to login shells:
+    # `launchpad` vault holds recovery keys (agenix identity, SSH host key),
+    # so passing the SA token into every shell/env propagates it to every shop
+    # agent subtree spawned from them. Reach it only when needed:
+    #   OP_SERVICE_ACCOUNT_TOKEN="$(cat ~/.config/op/service-account-token)" op read ...
+    # or via a dedicated systemd unit's EnvironmentFile for that unit. (Note:
+    # sessionVariablesExtra only ever ran in shells, not systemd.)
   };
 
   # TR-100 machine report through prismacat, replacing the shared

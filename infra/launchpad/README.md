@@ -126,7 +126,13 @@ The EIP keeps the public IP stable across resizes.
 The box reads secrets headlessly via a 1Password service account. The
 token is a bearer credential: scoped, revocable, stored only on the box at
 `~/.config/op/service-account-token` (0600), never in the nix store or git.
-Shells load it as OP_SERVICE_ACCOUNT_TOKEN (see launchpad home.nix).
+Do not export `OP_SERVICE_ACCOUNT_TOKEN` into login shells (see `hosts/nixos/launchpad/home.nix`). Pass it only to the `op` call or systemd unit that needs it:
+
+```sh
+OP_SERVICE_ACCOUNT_TOKEN="$(cat ~/.config/op/service-account-token)" op read op://launchpad/<item>/<field>
+```
+
+For a systemd service, point `EnvironmentFile=` at a root-owned or service-user-owned copy; do not set `OP_SERVICE_ACCOUNT_TOKEN` globally in session variables. `scripts/launchpad-bootstrap` already scopes its own `OP_SERVICE_ACCOUNT_TOKEN` export internally and continues to read the token from disk on the box.
 
 One-time setup (Mac):
 

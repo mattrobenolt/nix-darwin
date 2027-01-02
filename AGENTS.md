@@ -90,7 +90,8 @@ Inputs do not live in `flake.nix`. `.tack/pins.toml` declares them and `.tack/pi
 - Groups are `core`, `neovim` and `tooling`. A pin belongs to one group. `just update` with no argument updates every pin.
 - `[all_follow] nixpkgs = "nixpkgs"` makes every input named nixpkgs follow ours, at any depth. Do not add `follows` entries for nixpkgs by hand.
 - `.tack/pins.lock.json` must be tracked by git. Evaluation reads it from the flake source, so an untracked lock file fails the build, as an untracked secret does.
-- tack reads upstream commits through the forge API, not git. `just update` exports `GH_TOKEN` from `gh auth token`. Without a token, GitHub rate limits the run after about 40 lookups and the remaining pins keep their locked revision. `TACK_NIX_CONF_TOKENS=1` does not help here: the access-tokens in `nix.conf` do not reach tack under this nix.
+- tack reads upstream commits through the forge API, not git. Do not export `GH_TOKEN` into the shell. An ambient `GH_TOKEN` overrides the `gh` keyring and stops token refresh.
+- DevShell exports non-secret `TACK_NIX_CONF_TOKENS=1`. Bare `tack` commands inside DevShell pull `access-tokens` from Nix config. Host token timers keep that fragment fresh using refreshed `gh` OAuth tokens. Outside DevShell run `TACK_NIX_CONF_TOKENS=1 tack ...`. `just update` and `just look` also pass a fresh `gh auth token` to only the `tack` process.
 - The `tack` CLI comes from the `tack` pin, so the binary matches the resolver that wrote the lock. Move it with `just update tooling`. After a CLI bump, run `tack init --resolver` to regenerate `.tack/default.nix`.
 
 ### Package Management Strategy
@@ -100,6 +101,10 @@ Inputs do not live in `flake.nix`. `.tack/pins.toml` declares them and `.tack/pi
 - Homebrew brews: services and tools that brew maintains better than nixpkgs.
 - Per-host overlays live in `flake.nix`: `llm-agents.overlays.shared-nixpkgs` on all hosts, `mattware` on Linux. Read `flake.nix` for the exact set per host.
 - Fix a broken package with `nixpkgs.overlays` in the host config. Read existing host configs for examples.
+
+### GitHub authentication for Nix (not agenix)
+
+Nix gets GitHub tokens from `gh auth token` on each host, not from agenix PATs. `hosts/darwin/nix-github-auth.nix` and `hosts/nixos/launchpad/nix-github-auth.nix` run `gh` on a timer from the shared script builder `common/nix-github-auth.nix` and write an `access-tokens` fragment that Nix includes outside the store. Run `just nix-auth-upgrade` once per host to convert its `gh` login to expiring OAuth tokens (8h access token, 6-month refresh token). Do not reintroduce a global `github.com=` fine-grained PAT. Organization PAT lifetime policies reject those even on public repositories. See `docs/github-nix-auth.md`.
 
 ### Secrets (agenix)
 
